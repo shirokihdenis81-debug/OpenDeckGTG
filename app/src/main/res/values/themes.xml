@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.OSLMap" parent="Theme.AppCompat.Light.NoActionBar">
+        <item name="colorPrimary">#1A4FA0</item>
+        <item name="colorPrimaryDark">#24272B</item>
+        <item name="colorAccent">#2E8B57</item>
+        <item name="android:windowBackground">#F4F5F2</item>
+        <item name="android:statusBarColor">#24272B</item>
+    </style>
+</resources>

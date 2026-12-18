@@ -1,0 +1,25 @@
+# OpenDeckGTG
+
+Android app for oversize-load drivers, by Sotfar LLC. One app, two sections in the bottom bar:
+
+- **OpenDeck**: axle weights and cargo placement. Tabs **Weighing** (start screen: Stage 2, cargo placement, Add cargo) and **Parameters** (Stage 1: trailer type, limits, empty weights). The page is `app/src/main/assets/opendeck.html`, a copy of the OpenDeckGTG web page with in-app tabs and compact controls.
+- **OSL Map**: permit route navigation. Tabs **Navigation** (map, maneuvers, Prev / Next) and **Permit** (permit data, rules). GPS guidance starts by itself as soon as a route file (`.osl.json`) is opened.
+
+`applicationId` is `com.sotfar.opendeckgtg`. minSdk 26, targetSdk 34.
+
+## Build
+
+1. Open the folder in Android Studio, Sync Gradle, Build → Build APK(s). Or: `./gradlew assembleDebug`.
+2. The APK is `app/build/outputs/apk/debug/app-debug.apk`.
+
+Every APK must be signed with the same key, or Android refuses to install it over the old version. The key is not in this repository.
+
+## Updates
+
+The **⟳ Update** button (and a quiet check once a day) reads the latest GitHub Release of this repository. To ship a version:
+
+1. Raise `versionCode` and `versionName` in `app/build.gradle.kts`.
+2. Build the APK with the same signing key.
+3. Create a release tagged `v<versionName>` (for example `v1.0.2`) and attach the `.apk`.
+
+The app compares the tag with its own version, downloads the APK and opens the Android installer.

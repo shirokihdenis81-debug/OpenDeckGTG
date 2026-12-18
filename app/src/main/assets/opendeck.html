@@ -1,0 +1,1445 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>OpenDeckGTG</title>
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700;800&family=Overpass+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* Layout: one column. Stage 1 is a parameter sheet in a two-up grid; stage 2 is a cargo bar, a full-width ruler diagram of the trailer, then a results grid. */
+  --bg: #E6E9EB;
+  --surface: #F7F8F9;
+  --ink: #121A21;
+  --muted: #55636E;
+  --line: #C2CAD0;
+  --accent: #0B5FA5;
+  --on-accent: #FFFFFF;
+  --ok: #1F6F43;
+  --warn: #8F5800;
+  --bad: #B3261E;
+  --deck: #B4BEC5;
+  --tire: #27323A;
+  --c1: #0B5FA5; --c2: #B8570B; --c3: #6B3FA0; --c4: #0F7B6C; --c5: #A3294F; --c6: #6D6A12;
+  --font-ui: "Overpass", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-num: "Overpass Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0E151B; --surface: #16202A; --ink: #E8EEF2; --muted: #9AA9B5; --line: #2C3B47;
+    --accent: #62AEF2; --on-accent: #08121B; --ok: #55C58B; --warn: #E8B64A; --bad: #F27F78;
+    --deck: #3A4B57; --tire: #0A0F13;
+    --c1: #62AEF2; --c2: #F0A15E; --c3: #B79BE8; --c4: #4FD0BC; --c5: #F08AA8; --c6: #CFC95A;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0E151B; --surface: #16202A; --ink: #E8EEF2; --muted: #9AA9B5; --line: #2C3B47;
+  --accent: #62AEF2; --on-accent: #08121B; --ok: #55C58B; --warn: #E8B64A; --bad: #F27F78;
+  --deck: #3A4B57; --tire: #0A0F13;
+  --c1: #62AEF2; --c2: #F0A15E; --c3: #B79BE8; --c4: #4FD0BC; --c5: #F08AA8; --c6: #CFC95A;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  -webkit-text-size-adjust: 100%;
+  background: var(--bg);
+  color: var(--ink);
+  font: 15px/1.5 var(--font-ui);
+  padding-block: 28px 56px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.page { max-width: 1080px; margin: 0 auto; display: grid; gap: 40px; min-width: 0; }
+.top { display: grid; gap: 8px; }
+.eyebrow { font: 600 12px var(--font-ui); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin: 0; }
+h1 { font: 800 clamp(30px, 6vw, 44px)/1.05 var(--font-ui); letter-spacing: -.01em; margin: 0; text-wrap: balance; }
+.lede { margin: 0; max-width: 62ch; color: var(--muted); font-size: 16px; }
+h2 { font: 800 22px/1.2 var(--font-ui); margin: 0; text-wrap: balance; }
+h3 { font: 700 12px var(--font-ui); letter-spacing: .09em; text-transform: uppercase; color: var(--muted); margin: 0; }
+
+.stage { display: grid; gap: 16px; min-width: 0; }
+.stage-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.tag { font: 700 12px var(--font-ui); letter-spacing: .1em; text-transform: uppercase; color: var(--on-accent); background: var(--accent); padding: 3px 8px; border-radius: 3px; }
+.spacer { flex: 1 1 0; }
+
+.params { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 16px; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 16px; min-width: 0; display: grid; gap: 12px; align-content: start; }
+.panel.wide { grid-column: 1 / -1; }
+
+.field { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.field label { color: var(--ink); }
+.inp { display: flex; align-items: center; gap: 6px; flex: none; }
+.unit { color: var(--muted); font-size: 13px; min-width: 2.2em; }
+input[type="number"], input[type="text"] {
+  width: 112px; font: 600 15px var(--font-num); font-variant-numeric: tabular-nums; text-align: right;
+  background: var(--bg); color: var(--ink); border: 1px solid var(--line); border-radius: 4px; padding: 6px 8px;
+}
+input[type="text"] { width: 150px; text-align: left; font-family: var(--font-ui); }
+input[type="number"]::placeholder { font: 400 12px var(--font-ui); color: var(--muted); }
+input:focus-visible, button:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.note { margin: 0; color: var(--muted); font-size: 13px; max-width: 70ch; }
+.note b { color: var(--ink); }
+
+.scroll { overflow-x: auto; max-width: 100%; }
+.axtab { display: grid; grid-template-columns: minmax(150px, 1.5fr) repeat(2, minmax(104px, 1fr)); gap: 8px 12px; align-items: center; min-width: 380px; }
+.axh { font: 700 13px var(--font-ui); text-align: right; }
+.axl { display: flex; justify-content: space-between; gap: 8px; }
+.axtab input { width: 100%; }
+
+.btn {
+  font: 600 14px var(--font-ui); color: var(--ink); background: var(--surface);
+  border: 1px solid var(--line); border-radius: 5px; padding: 7px 12px; cursor: pointer;
+}
+.btn:hover { border-color: var(--accent); }
+.btn.primary { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+.btn.danger:hover { border-color: var(--bad); color: var(--bad); }
+.btn[disabled] { opacity: .45; cursor: not-allowed; }
+
+.cargobar { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; }
+.cap { font: 700 12px var(--font-ui); letter-spacing: .09em; text-transform: uppercase; color: var(--muted); }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; }
+.chip {
+  display: flex; align-items: center; gap: 8px; padding: 6px 10px; min-width: 0;
+  border: 1px solid var(--line); border-radius: 5px; background: var(--surface); color: var(--ink); font: inherit; cursor: pointer;
+}
+.chip i { width: 10px; height: 10px; border-radius: 2px; background: var(--cc); flex: none; }
+.chip b { font-weight: 700; max-width: 14ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chip .w { font: 600 13px var(--font-num); color: var(--muted); }
+.chip.on { border-color: var(--cc); box-shadow: inset 0 -3px 0 var(--cc); }
+
+.controls { display: flex; flex-wrap: wrap; gap: 16px 24px; align-items: flex-end; }
+.ctl { display: grid; gap: 6px; min-width: 0; }
+fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 5px; overflow: hidden; background: var(--surface); }
+.seg label { position: relative; cursor: pointer; }
+.seg input { position: absolute; opacity: 0; inset: 0; }
+.seg span { display: block; padding: 8px 14px; font-weight: 600; }
+.seg input:checked + span { background: var(--accent); color: var(--on-accent); }
+.seg input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: -3px; }
+.stepper { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.stepper .btn { padding: 7px 9px; font-family: var(--font-num); min-width: 44px; }
+.sliderrow { display: grid; gap: 4px; }
+.sliderrow input[type="range"] { width: 100%; accent-color: var(--accent); margin: 0; }
+.sliderends { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); }
+
+.diagram { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; overflow-x: auto; max-width: 100%; }
+.diagram svg { display: block; width: 100%; height: auto; user-select: none; -webkit-user-select: none; }
+.plan .rl { fill: var(--muted); font: 600 15px var(--font-num); }
+.plan .tk { stroke: var(--muted); stroke-width: 1; }
+.plan .tk.maj { stroke: var(--ink); }
+.plan .base { stroke: var(--ink); stroke-width: 1.5; }
+.plan .band { fill: var(--ok); fill-opacity: .4; }
+.plan .bandtxt { fill: var(--ink); font: 600 13px var(--font-ui); }
+.plan .bandtxt.on { font-weight: 800; }
+.plan .frame { fill: var(--deck); stroke: var(--ink); stroke-width: 1.5; stroke-linejoin: round; }
+.plan .kp { fill: var(--ink); }
+.plan .tire { fill: var(--tire); stroke: var(--ink); stroke-width: 1.5; }
+.plan .hub { fill: var(--deck); }
+.plan .ghost { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 4 3; }
+.plan .cargo-box { fill: var(--cc); fill-opacity: .16; stroke: var(--cc); stroke-width: 2; }
+.plan .cargo.sel .cargo-box { fill-opacity: .3; stroke-width: 3.5; }
+.plan .cargo-txt { fill: var(--ink); font: 700 18px var(--font-num); text-anchor: middle; pointer-events: none; }
+.plan .cargo-sub { fill: var(--muted); font: 600 13px var(--font-ui); text-anchor: middle; pointer-events: none; }
+.plan .cg-line { stroke: var(--cc); stroke-width: 1.5; stroke-dasharray: 5 4; pointer-events: none; }
+.plan .flag { fill: var(--cc); pointer-events: none; }
+.plan .flag-txt { fill: var(--on-accent); font: 700 15px var(--font-num); text-anchor: middle; pointer-events: none; }
+.plan .tot { fill: var(--ink); stroke: var(--surface); stroke-width: 1.5; pointer-events: none; }
+.plan .edge { fill: var(--muted); font: 600 13px var(--font-num); }
+.plan .lbl { fill: var(--muted); font: 600 13px var(--font-ui); }
+.plan .dim { stroke: var(--ink); stroke-width: 1.25; }
+.plan .dim-txt { fill: var(--ink); font: 600 14px var(--font-ui); }
+.plan .ref { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 3; }
+.plan .wbox { fill: var(--surface); stroke: var(--line); stroke-width: 1.5; }
+.plan .wbox.ok { stroke: var(--ok); }
+.plan .wbox.tight { stroke: var(--warn); }
+.plan .wbox.over { stroke: var(--bad); stroke-width: 2.5; }
+.plan .wl { fill: var(--muted); font: 700 11px var(--font-ui); letter-spacing: .06em; text-transform: uppercase; }
+.plan .wv { fill: var(--ink); font: 700 17px var(--font-num); }
+.plan .diam { fill: var(--accent); }
+.plan [data-cargo] { cursor: grab; touch-action: none; }
+.plan.dragging [data-cargo] { cursor: grabbing; }
+.plan [data-jump] { cursor: crosshair; }
+.legend { margin: 0; padding: 10px 16px 12px; color: var(--muted); font-size: 13px; border-top: 1px solid var(--line); }
+
+.results { display: grid; gap: 10px; min-width: 0; }
+.rrow { display: grid; grid-template-columns: minmax(84px, .7fr) 1fr 1fr; gap: 10px; align-items: stretch; }
+.rname { display: grid; align-content: center; gap: 2px; min-width: 0; }
+.rname b { font-weight: 800; font-size: 16px; }
+.rname span { font: 400 12px var(--font-num); color: var(--muted); }
+.colhead {
+  display: grid; gap: 2px; text-align: left; padding: 8px 12px; min-width: 0;
+  border: 1px solid var(--line); border-radius: 5px; background: transparent; color: var(--ink); font: inherit; cursor: pointer;
+}
+.colhead b { font-weight: 800; }
+.colhead span { font: 400 12px var(--font-num); color: var(--muted); }
+.colhead.on { border-color: var(--accent); box-shadow: inset 0 -3px 0 var(--accent); }
+.rc { padding: 10px 12px; border-radius: 5px; border: 1px solid var(--line); background: var(--surface); display: grid; gap: 6px; min-width: 0; align-content: start; }
+.rc.sel { background: color-mix(in srgb, var(--accent) 9%, var(--surface)); border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+.rc .num { font: 700 22px var(--font-num); font-variant-numeric: tabular-nums; }
+.rc .num small { font: 600 13px var(--font-ui); color: var(--muted); }
+.track { height: 6px; border-radius: 3px; background: color-mix(in srgb, var(--ink) 12%, transparent); overflow: hidden; }
+.track i { display: block; height: 100%; background: var(--ok); }
+.rc.tight .track i { background: var(--warn); }
+.rc.over .track i { background: var(--bad); }
+.pill { font: 700 12.5px var(--font-ui); color: var(--muted); }
+.rc.ok .pill { color: var(--ok); }
+.rc.tight .pill { color: var(--warn); }
+.rc.over .pill { color: var(--bad); }
+
+.readout { display: grid; gap: 6px; }
+.readout p { margin: 0; }
+.readout .num { font-family: var(--font-num); font-weight: 700; }
+.warnline { color: var(--warn); font-weight: 600; }
+
+@media (max-width: 520px) {
+  .rrow { grid-template-columns: minmax(70px, .6fr) 1fr 1fr; gap: 8px; }
+  .rc { padding: 8px; }
+  .rc .num { font-size: 18px; }
+  .field { flex-wrap: wrap; }
+}
+.disclaimer { margin: 12px 0 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; font-size: 13px; line-height: 1.45; color: var(--muted); }
+.copyright { direction: ltr; unicode-bidi: isolate; margin: 6px 0 0; font-size: 12.5px; color: var(--muted); }
+.disclaimer b { color: var(--ink); }
+#dlg-wrap { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(8,14,20,.62); }
+#dlg-wrap[hidden] { display: none; }
+#dlg { max-width: 420px; width: 100%; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 12px; padding: 20px; box-shadow: 0 10px 40px rgba(0,0,0,.4); font-family: var(--font-ui); }
+#dlg h2 { margin: 0 0 10px; font-size: 20px; }
+#dlg p { margin: 0 0 16px; font-size: 15px; line-height: 1.5; }
+#dlg .btn { width: 100%; min-height: 44px; background: var(--accent); color: var(--on-accent); border-color: var(--accent); font-weight: 700; }
+[hidden] { display: none !important; }
+.langbar { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+.langbar select { min-height: 36px; }
+.tcol-off { visibility: hidden; }
+.rrow.one { grid-template-columns: minmax(84px, .7fr) 1fr; }
+select { font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 5px; padding: 8px 10px; min-height: 40px; max-width: 100%; }
+.chk-field { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.chk-field input { width: 22px; height: 22px; accent-color: var(--accent); }
+.hint { color: var(--muted); font-size: 13px; }
+
+/* ---- in-app (OpenDeckGTG Android): Weighing / Parameters tabs, compact cargo controls ---- */
+.top h1, .top > .disclaimer, .top > .copyright { display: none; }
+.apptabs { display: flex; gap: 6px; position: sticky; top: 0; z-index: 5; background: var(--bg); padding: 6px 0; }
+.apptabs button { flex: 1; min-height: 46px; font: 800 16px var(--font-ui); border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); cursor: pointer; }
+.apptabs button[aria-selected="true"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+.stage[aria-labelledby="s2"] > .diagram { order: 2; }
+.stage[aria-labelledby="s2"] > #results { order: 3; }
+.stage[aria-labelledby="s2"] > #readout { order: 4; }
+.stage[aria-labelledby="s2"] > .note { order: 5; }
+body { padding-block: 8px 32px; }
+.page { gap: 16px; }
+.stage { gap: 10px; }
+.controls { gap: 8px 12px; }
+.ctl { gap: 2px; }
+.ctl input[type="number"] { width: 92px; padding: 4px 6px; }
+.ctl input[type="text"] { width: 130px; padding: 4px 6px; }
+.stepper .btn { min-width: 40px; padding: 6px 7px; }
+.seg span { padding: 6px 12px; }
+.chip { padding: 4px 8px; }
+.stage[aria-labelledby="s2"] > .controls { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 8px; align-items: end; }
+.stage[aria-labelledby="s2"] > .controls .ctl input[type="number"], .stage[aria-labelledby="s2"] > .controls .ctl input[type="text"], .stage[aria-labelledby="s2"] > .controls select { width: 100%; min-height: 36px; }
+.stage[aria-labelledby="s2"] > .controls .stepper { flex-wrap: nowrap; gap: 4px; }
+.stage[aria-labelledby="s2"] > .controls .unit { min-width: 0; font-size: 11px; }
+.stage[aria-labelledby="s2"] > .controls .seg span { padding: 7px 8px; font-size: 13px; }
+.stage[aria-labelledby="s2"] .legend { display: none; }
+.stage[aria-labelledby="s2"] > .controls .cap { font-size: 10.5px; letter-spacing: .06em; }
+.stage[aria-labelledby="s2"] > .controls:has(#cgx) { grid-template-columns: minmax(0, 1fr); }
+.stage[aria-labelledby="s2"] > .controls:has(#cgx) .ctl:last-child .stepper { flex-wrap: wrap; }
+.stage[aria-labelledby="s2"] > .controls:has(#cgx) .ctl:last-child .btn { padding: 4px 8px; font-size: 13px; }
+.stage[aria-labelledby="s2"] > .controls:has(#cgx) #cgx { width: 84px; }
+.stage[aria-labelledby="s2"] > .sliderrow { display: none; }
+.stage[aria-labelledby="s2"] h2 { font-size: 18px; }
+</style>
+</head>
+<body>
+
+<div class="page">
+  <header class="top">
+    <div class="langbar"><select id="units" aria-label="Units"></select><select id="lang" aria-label="Language"></select></div>
+    <h1>OpenDeckGTG</h1>
+    <p class="disclaimer"><b>Disclaimer.</b> This software is provided “as is”, without warranty of any kind, express or implied. The user bears sole responsibility for the use of the program, including any failures or data loss. The program is for informational and educational purposes only.</p>
+    <p class="copyright">© 2026 SotFar LLC. All rights reserved.</p>
+  </header>
+
+  <div class="apptabs" role="tablist">
+    <button type="button" role="tab" id="tab-w" aria-selected="true">Weighing</button>
+    <button type="button" role="tab" id="tab-p" aria-selected="false">Parameters</button>
+  </div>
+
+  <section class="stage" aria-labelledby="s1">
+    <div class="stage-head">
+      <span class="tag">Stage 1</span>
+      <h2 id="s1">Axle and weight parameters</h2>
+      <span class="spacer"></span>
+      <button type="button" class="btn" id="reset">Reset to defaults</button>
+    </div>
+    <div class="params">
+      <div class="panel wide" id="p-type" data-dyn></div>
+      <div class="panel" id="p-cargo" data-dyn></div>
+      <div class="panel" id="p-limits" data-dyn></div>
+      <div class="panel wide" id="p-axles" data-dyn></div>
+      <div class="panel wide" id="p-model" data-dyn></div>
+    </div>
+  </section>
+
+  <section class="stage" aria-labelledby="s2">
+    <div class="stage-head">
+      <span class="tag">Stage 2</span>
+      <h2 id="s2">Cargo placement on a foot scale</h2>
+    </div>
+
+    <div class="cargobar">
+      <span class="cap">Cargo</span>
+      <div class="chips" id="chips" data-dyn></div>
+      <button type="button" class="btn primary" id="cg-add">+ Add cargo</button>
+    </div>
+
+    <div class="controls">
+      <fieldset class="ctl" id="cfg-ctl">
+        <legend class="cap">Axle position</legend>
+        <div class="seg">
+          <label><input type="radio" name="cfg" value="spread"><span>Spread</span></label>
+          <label><input type="radio" name="cfg" value="tight"><span>Tight</span></label>
+        </div>
+      </fieldset>
+      <div class="ctl">
+        <label class="cap" for="cg-name">Name</label>
+        <input id="cg-name" data-cf="name" type="text" maxlength="24" autocomplete="off">
+      </div>
+      <div class="ctl">
+        <label class="cap" for="cg-kind">Cargo type</label>
+        <select id="cg-kind"></select>
+      </div>
+      <div class="ctl">
+        <label class="cap" for="cg-W">Weight</label>
+        <div class="stepper"><input id="cg-W" data-cf="W" type="number" step="100" inputmode="decimal"><span class="unit">lb</span></div>
+      </div>
+      <div class="ctl">
+        <label class="cap" for="cg-len">Length</label>
+        <div class="stepper"><input id="cg-len" data-cf="len" type="number" step="0.5" inputmode="decimal"><span class="unit">ft</span></div>
+      </div>
+      <div class="ctl">
+        <label class="cap" for="cg-h">Height</label>
+        <div class="stepper"><input id="cg-h" data-cf="h" type="number" step="0.1" inputmode="decimal" placeholder="optional"><span class="unit">ft</span></div>
+      </div>
+    </div>
+
+    <div class="controls" id="veh-ctl" hidden>
+      <div class="ctl">
+        <label class="cap" for="veh-front">Front (steer) axle weight</label>
+        <div class="stepper"><input id="veh-front" data-vf="front" type="number" step="10" inputmode="decimal"><span class="unit">lb</span></div>
+      </div>
+      <div class="ctl">
+        <label class="cap" for="veh-rear">Rear axle weight</label>
+        <div class="stepper"><input id="veh-rear" data-vf="rear" type="number" step="10" inputmode="decimal"><span class="unit">lb</span></div>
+      </div>
+      <div class="ctl">
+        <label class="cap" for="veh-wb">Wheelbase</label>
+        <div class="stepper"><input id="veh-wb" data-vf="wb" type="number" step="0.1" inputmode="decimal"><span class="unit">ft</span></div>
+      </div>
+      <div class="ctl">
+        <label class="cap" for="veh-fo">Front overhang</label>
+        <div class="stepper"><input id="veh-fo" data-vf="fo" type="number" step="0.1" inputmode="decimal"><span class="unit">ft</span></div>
+      </div>
+      <div class="ctl">
+        <label class="cap" for="veh-rev">Loaded facing the tail</label>
+        <div class="stepper"><input id="veh-rev" data-vf="rev" type="checkbox"></div>
+      </div>
+    </div>
+    <p class="note" id="veh-note" hidden>Where to find the axle weights: the vehicle’s certification sticker is usually on the driver’s door jamb (B-pillar), sometimes on the door edge or inside the glove box. It lists GVWR and the front and rear axle ratings (GAWR). These are maximum ratings, not actual weights. For real axle weights use the manufacturer’s specifications or a scale; if you only know the curb weight, a front-engine car usually carries about 55–60% on the front axle. The length is the overall length of the vehicle. The weight acts at the vehicle’s center of gravity, which is found from the two axle weights and the wheelbase.</p>
+
+    <div class="controls">
+      <div class="ctl">
+        <label class="cap" for="cgx">Cargo center from trailer nose</label>
+        <div class="stepper">
+          <button type="button" class="btn" data-step="-1" aria-label="Move toward nose by 1 ft">−1</button>
+          <button type="button" class="btn" data-step="-0.1" aria-label="Move toward nose by 0.1 ft">−0.1</button>
+          <input id="cgx" data-cf="x" type="number" step="0.1" inputmode="decimal">
+          <span class="unit">ft</span>
+          <button type="button" class="btn" data-step="0.1" aria-label="Move toward tail by 0.1 ft">+0.1</button>
+          <button type="button" class="btn" data-step="1" aria-label="Move toward tail by 1 ft">+1</button>
+        </div>
+      </div>
+      <div class="ctl">
+        <span class="cap">Quick</span>
+        <div class="stepper">
+          <button type="button" class="btn" id="center-zone">Center of zone</button>
+          <button type="button" class="btn" id="to-ticket">Default position</button>
+          <button type="button" class="btn danger" id="cg-del">Delete cargo</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="sliderrow">
+      <input type="range" id="cgx-range" step="0.05" aria-label="Selected cargo center from nose, ft">
+      <div class="sliderends"><span>nose</span><span>tail</span></div>
+    </div>
+
+    <div class="diagram">
+      <div class="scroll" dir="ltr">
+        <svg id="plan" class="plan" role="group" aria-label="Trailer diagram with foot scale and cargo">
+          <g id="scene" data-dyn></g>
+        </svg>
+      </div>
+      <p class="legend">Drag cargo with a finger or mouse; tapping a cargo selects it. Tapping the scale at the top moves the selected cargo there. Green bands: allowed zone for the selected cargo center (with sliding axles: upper band for spread, lower for tight). Diamond on the deck: combined center of all cargo. Dashed wheels show the other axle position (sliding axles only).</p>
+    </div>
+
+    <div class="readout" id="readout" data-dyn aria-live="polite"></div>
+    <div class="results" id="results" data-dyn></div>
+    <p class="note">Axle group limits depend on the number of axles and their spacing. For example, 34,000 lb applies to a tandem spaced 96″ or less; wider spacing and three or more axles follow the bridge formula and state rules. Check the states on your route.</p>
+  </section>
+  <p class="disclaimer"><b>Disclaimer.</b> This software is provided “as is”, without warranty of any kind, express or implied. The user bears sole responsibility for the use of the program, including any failures or data loss. The program is for informational and educational purposes only.</p>
+    <p class="copyright">© 2026 SotFar LLC. All rights reserved.</p>
+</div>
+
+<div id="dlg-wrap" role="dialog" aria-modal="true" aria-labelledby="dlg-t">
+  <div id="dlg">
+    <h2 id="dlg-t">Notice</h2>
+    <p>This application is for informational purposes only. To confirm actual weights, use certified (licensed) measuring equipment.</p>
+    <button type="button" class="btn" id="dlg-ok">I understand</button>
+  </div>
+</div>
+<script>
+(function () {
+// <model>
+const PRESETS = {
+  stepdeck: { label: 'Step deck 53′ (sliding tandem)', upperName: 'upper deck', lowerName: 'lower deck',
+    note: 'Fontaine-style 53′ step deck, 10 ft upper and 43 ft lower deck. Axle values are calibrated to the original scale ticket; deck heights are estimates.',
+    set: { trailerLen: 53, upperLen: 10, kingpin: 3, axles: 2, hasSlider: true, deckH: { upper: 52, lower: 40 },
+      limits: { steer: 12000, drive: 34000, trailer: 34000, gross: 80000 },
+      cfg: { spread: { L: 43.4, spacing: 9, e: { steer: 11720, drive: 12660, trailer: 9220 } }, tight: { L: 40, spacing: 4, e: { steer: 11720, drive: 12660, trailer: 9220 } } } } },
+  flatbed: { label: 'Flatbed 53′ (sliding tandem)', upperName: 'upper deck', lowerName: 'flat deck',
+    note: 'Flatbed with a rear-slide tandem (about 122″ open, 54″ closed, ~10,850 lb tare per manufacturer specs). Distances, heights and empty weights are estimates: measure and enter your own.',
+    set: { trailerLen: 53, upperLen: 0, kingpin: 2.5, axles: 2, hasSlider: true, deckH: { upper: 60, lower: 60 },
+      limits: { steer: 12000, drive: 34000, trailer: 34000, gross: 80000 },
+      cfg: { spread: { L: 40.6, spacing: 10.17, e: { steer: 11720, drive: 12660, trailer: 9220 } }, tight: { L: 37.75, spacing: 4.5, e: { steer: 11720, drive: 12660, trailer: 9220 } } } } },
+  flatfixed: { label: 'Flatbed 53′ (fixed spread axles)', upperName: 'upper deck', lowerName: 'flat deck',
+    note: 'Flatbed with a fixed wide-spread tandem (122″). Distances, heights and empty weights are estimates: measure and enter your own.',
+    set: { trailerLen: 53, upperLen: 0, kingpin: 2.5, axles: 2, hasSlider: false, deckH: { upper: 60, lower: 60 },
+      limits: { steer: 12000, drive: 34000, trailer: 34000, gross: 80000 },
+      cfg: { spread: { L: 38.9, spacing: 10.17, e: { steer: 11720, drive: 12660, trailer: 9220 } } } } },
+  rgn: { label: 'RGN 53′ (3-axle)', upperName: 'gooseneck', lowerName: 'well and rear deck',
+    note: 'Removable gooseneck with a 3-axle bogie (54.5″ spacing). Gooseneck about 11.9 ft. All distances, heights and weights are rough estimates, and the raised deck over the rear bridge is not modeled. Confirm with a scale and a tape.',
+    set: { trailerLen: 53, upperLen: 11.9, kingpin: 1.5, axles: 3, hasSlider: false, deckH: { upper: 50, lower: 22 },
+      limits: { steer: 12000, drive: 34000, trailer: 42000, gross: 80000 },
+      cfg: { spread: { L: 45, spacing: 4.54, e: { steer: 11800, drive: 13500, trailer: 22000 } } } } },
+  hotshot: { label: 'Hotshot 40′ pickup, non-CDL (≤ 26,000 lb)', upperName: 'gooseneck', lowerName: 'flat deck',
+    note: 'Pickup with a 40′ gooseneck deck-over (dual 8,000 lb axles, about 7,700 lb empty). A CDL is generally required when the combined GVWR is 26,001 lb or more and the trailer GVWR is over 10,000 lb; this preset limits gross to 26,000 lb. The CDL line is based on rated GVWR, not scale weight. Pickup limits, distances and empty weights are rough estimates: use your truck’s door sticker and a scale.',
+    set: { trailerLen: 40, upperLen: 0, kingpin: 3, axles: 2, hasSlider: false, deckH: { upper: 40, lower: 40 },
+      limits: { steer: 6000, drive: 11000, trailer: 16000, gross: 26000 },
+      cfg: { spread: { L: 32.5, spacing: 4, e: { steer: 4900, drive: 5500, trailer: 6100 } } } } },
+  hotshotcdl: { label: 'Hotshot 40′ pickup, CDL (tandem dual 12K)', upperName: 'gooseneck', lowerName: 'flat deck',
+    note: 'Pickup (one-ton dually or heavier) with a 40′ gooseneck on tandem dual 12,000 lb axles (about 9,500 lb empty, 25,900 lb GVWR). The combined GVWR is over 26,000 lb, so a CDL is generally required. The 40,000 lb gross limit is an estimate: use your truck’s GCWR. All distances and empty weights are rough estimates: use your door sticker, a tape and a scale.',
+    set: { trailerLen: 40, upperLen: 0, kingpin: 3, axles: 2, hasSlider: false, deckH: { upper: 40, lower: 40 },
+      limits: { steer: 6500, drive: 11000, trailer: 24000, gross: 40000 },
+      cfg: { spread: { L: 32.5, spacing: 4, e: { steer: 4900, drive: 5500, trailer: 7900 } } } } },
+  custom: { label: 'Custom', upperName: 'upper deck', lowerName: 'lower deck', note: 'Custom trailer: set any of the parameters below.' }
+};
+function bridgeLimit(n, spacing) {
+  if (n < 2) return 20000;
+  const L = spacing * (n - 1);
+  return Math.round(500 * (L * n / (n - 1) + 12 * n + 36) / 500) * 500;
+}
+const DEFAULTS = {
+  cargos: [{ id: 1, name: 'Cargo 1', W: 38000, len: 30, h: 0, x: 28.77 }],
+  type: 'stepdeck', axles: 2, hasSlider: true, deckH: { upper: 52, lower: 40 }, heightLimit: 13.5,
+  sel: 0, nextId: 2,
+  trailerLen: 53, upperLen: 10, kingpin: 3,
+  f: -0.8, margin: 500, marginSteer: 100,
+  limits: { steer: 12000, drive: 34000, trailer: 34000, gross: 80000, kpra: null },
+  psi: { a: 4600, b: 448 },
+  active: 'spread',
+  cfg: {
+    spread: { L: 43.4, spacing: 9,  e: { steer: 11720, drive: 12660, trailer: 9220 } },
+    tight:  { L: 40,   spacing: 4,  e: { steer: 11720, drive: 12660, trailer: 9220 } }
+  }
+};
+const TICKET = {
+  cargoW: 38000,
+  spread: { steer: 11540, drive: 28280, trailer: 31780, gross: 71600, psi: 53 },
+  tight:  { steer: 11660, drive: 26240, trailer: 33700, gross: 71600, psi: 48 }
+};
+const MAX_CARGOS = 8;
+let state;
+// ---- measurement systems: every value is stored in lb / ft / in; metric is display-only ----
+const MET = { W: 0.45359237, L: 0.3048, P: 0.0689476, I: 2.54 };
+let UNITS = 'us';
+try { UNITS = localStorage.getItem('opendeck-units') === 'metric' ? 'metric' : 'us'; } catch (e) {}
+const isMet = () => UNITS === 'metric';
+const un = u => isMet() ? ({ lb: 'kg', ft: 'm', psi: 'bar', in: 'cm' }[u] || u) : u;
+const UL = s => isMet() ? s.replace(/\blb\b/g, 'kg').replace(/\bpsi\b/g, 'bar') : s;
+// numbers travel as tokens and become text (and units) in U() just before they reach the page
+const tok = (ty, d, fl, x) => '' + ty + d + fl + '|' + x + '';
+const fmt = n => tok('W', 0, 'n', n);
+const tkL = (x, d, trim) => tok('L', d === undefined ? 'x' : d, trim ? 't' : 'n', x);
+const tkP = (x, d) => tok('P', d, 'n', x);
+const tkI = x => tok('I', 0, 'n', x);
+const tkF = x => tok('F', 0, 'n', x);
+function ftInImp(x) {
+  let ft = Math.floor(x + 1e-9), inch = Math.round((x - ft) * 12);
+  if (inch === 12) { ft += 1; inch = 0; }
+  return ft + '′ ' + inch + '″';
+}
+function tokText(ty, d, fl, x) {
+  x = parseFloat(x);
+  const m = isMet();
+  if (ty === 'W') { const r = Math.round(m ? x * MET.W : x); return (r === 0 ? 0 : r).toLocaleString('en-US'); }
+  if (ty === 'L') {
+    if (!m) return d === 'x' ? String(x) : (fl === 't' ? String(+x.toFixed(+d)) : x.toFixed(+d));
+    const v = x * MET.L;
+    return d === 'x' || fl === 't' ? String(+v.toFixed(2)) : v.toFixed(2);
+  }
+  if (ty === 'P') return m ? (x * MET.P).toFixed(1) : x.toFixed(+d);
+  if (ty === 'I') return m ? String(Math.round(x * MET.I)) : String(x);
+  if (ty === 'F') {
+    if (!m) return ftInImp(x);
+    let mm = Math.floor(x * MET.L + 1e-9), cm = Math.round((x * MET.L - mm) * 100);
+    if (cm === 100) { mm += 1; cm = 0; }
+    return mm + ' m ' + cm + ' cm';
+  }
+  return String(x);
+}
+const TOKRE = /(\w)(\w)(\w)\|([^]*)((?:<\/\w+>)?(?:<small>)?[  ]*)((?:lb|ft|psi)(?![A-Za-z])|″)?/g;
+function U(s) {
+  return String(s).replace(TOKRE, (all, ty, d, fl, x, gap, unit) => {
+    const txt = tokText(ty, d, fl, x);
+    if (!unit) return txt + gap;
+    if (!isMet()) return txt + gap + unit;
+    return txt + gap + (unit === '″' ? ' cm' : un(unit));
+  });
+}
+const FAC = { W: MET.W, WP: MET.W / MET.P, L: MET.L, I: MET.I };
+const DIG = { W: 0, WP: 1, L: 2, I: 0 };
+function inputKind(el) {
+  const d = el.dataset;
+  if (d.path) {
+    const p = d.path;
+    if (/^limits\.(steer|drive|trailer|gross)$|^margin$|^marginSteer$|^cfg\.\w+\.e\.\w+$|^psi\.a$/.test(p)) return 'W';
+    if (p === 'psi.b') return 'WP';
+    if (/^(trailerLen|upperLen|kingpin|heightLimit|limits\.kpra)$|^cfg\.\w+\.(L|spacing)$/.test(p)) return 'L';
+    if (/^deckH\./.test(p)) return 'I';
+    return null;
+  }
+  if (d.cf) return ({ W: 'W', len: 'L', h: 'L', x: 'L' })[d.cf] || null;
+  if (d.vf) return ({ front: 'W', rear: 'W', wb: 'L', fo: 'L' })[d.vf] || null;
+  return null;
+}
+const fromDisp = (k, v) => (!k || !isMet()) ? v : v / FAC[k];
+const DIGUS = { W: 0, WP: 1, L: 2, I: 1 };
+function dispStr(k, v) {
+  if (!k) return String(Math.round(v * 1000) / 1000);
+  if (!isMet()) { const f = Math.pow(10, DIGUS[k]); return String(Math.round(v * f) / f); }
+  const f = Math.pow(10, DIG[k]);
+  return String(Math.round(v * FAC[k] * f) / f);
+}
+
+// Vehicle cargo: the weight acts at its center of gravity, not at the middle of its box.
+function cgOff(g) {
+  const v = g.veh;
+  if (!v) return 0;
+  const W = v.front + v.rear;
+  const d = v.fo + (W > 0 ? v.wb * v.rear / W : v.wb / 2);
+  return (v.rev ? g.len - d : d) - g.len / 2;
+}
+// ov = { i, x }: temporarily put cargo i at x (used to scan positions)
+function calc(key, s, ov) {
+  s = s || state;
+  const c = s.cfg[key], f = s.f / 100;
+  let trailer = c.e.trailer, K = 0, Wt = 0, M = 0, Sh = 0;
+  s.cargos.forEach((g, i) => {
+    const x = (ov && ov.i === i ? ov.x : g.x) + cgOff(g);
+    const share = c.L > 0 ? (x - s.kingpin) / c.L : 0;
+    trailer += g.W * share; K += g.W * (1 - share); Wt += g.W; M += g.W * x; Sh += g.W * share;
+  });
+  const steer = c.e.steer + f * K, drive = c.e.drive + (1 - f) * K;
+  return {
+    steer, drive, trailer, gross: steer + drive + trailer, K, Wt,
+    xcg: Wt > 0 ? M / Wt : 0, share: Wt > 0 ? Sh / Wt : 0,
+    psi: (drive - s.psi.a) / s.psi.b, kpra: c.L + c.spacing * (Math.max(1, s.axles) - 1) / 2
+  };
+}
+function status(val, limit, margin) {
+  if (!(limit > 0)) return 'na';
+  const m = limit - val;
+  if (m < 0) return 'over';
+  if (m < margin) return 'tight';
+  return 'ok';
+}
+// Zone for the selected cargo, other cargos stay where they are.
+function feasible(key, s) {
+  s = s || state;
+  const g = s.cargos[s.sel];
+  if (!g) return null;
+  const half = g.len / 2, lo = half, hi = s.trailerLen - half;
+  if (hi < lo) return null;
+  const n = Math.floor((hi - lo) / 0.01 + 1e-9);
+  let min = null, max = null;
+  for (let i = 0; i <= n; i++) {
+    const x = lo + i * 0.01, r = calc(key, s, { i: s.sel, x });
+    let ok = true;
+    for (const k of ['steer', 'drive', 'trailer', 'gross']) {
+      const mg = k === 'steer' ? s.marginSteer : s.margin;
+      if (s.limits[k] - r[k] < mg - 1e-6) { ok = false; break; }
+    }
+    if (ok) { if (min === null) min = x; max = x; }
+  }
+  return min === null ? null : { min, max };
+}
+// Cargo centre (ft from the nose) that reproduces the scale ticket with spread axles.
+function cgFit(s) {
+  s = s || state;
+  return s.kingpin + (TICKET.spread.trailer - s.cfg.spread.e.trailer) / TICKET.cargoW * s.cfg.spread.L;
+}
+// </model>
+
+const $ = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+/* ---------- i18n ---------- */
+const LANGS = ['ru', 'es', 'zh', 'hi', 'ur', 'de', 'fr'];
+const LANG_NAMES = { en: 'English', ru: 'Русский', es: 'Español', zh: '中文', hi: 'हिन्दी', ur: 'اردو', de: 'Deutsch', fr: 'Français' };
+const DICT = {};
+LANGS.forEach(l => { DICT[l] = {}; });
+// K(english, ru, es, zh, hi, ur, de, fr): a missing translation falls back to English.
+function K(en) { for (let i = 1; i < arguments.length; i++) if (arguments[i]) DICT[LANGS[i - 1]][en] = arguments[i]; }
+K(`Language`, `Язык`, `Idioma`, `语言`, `भाषा`, `زبان`, `Sprache`, `Langue`);
+K(`Disclaimer.`, `Отказ от ответственности.`, `Aviso legal.`, `免责声明。`, `अस्वीकरण।`, `دستبرداری۔`, `Haftungsausschluss.`, `Avis de non-responsabilité.`);
+K(`This software is provided “as is”, without warranty of any kind, express or implied. The user bears sole responsibility for the use of the program, including any failures or data loss. The program is for informational and educational purposes only.`,
+  `Данное программное обеспечение предоставляется «как есть», без каких-либо гарантий, явных или подразумеваемых. Вся ответственность за использование программы, включая возможные сбои или потерю данных, лежит исключительно на пользователе. Программа носит только информационный и ознакомительный характер.`,
+  `Este software se proporciona «tal cual», sin garantía de ningún tipo, expresa o implícita. El usuario asume toda la responsabilidad por el uso del programa, incluidos posibles fallos o pérdida de datos. El programa tiene fines exclusivamente informativos y educativos.`,
+  `本软件按“现状”提供，不附带任何明示或暗示的保证。使用本程序的全部责任（包括可能出现的故障或数据丢失）完全由用户承担。本程序仅供参考和学习之用。`,
+  `यह सॉफ़्टवेयर “जैसा है” के आधार पर, बिना किसी स्पष्ट या अंतर्निहित वारंटी के प्रदान किया जाता है। प्रोग्राम के उपयोग की पूरी ज़िम्मेदारी, किसी भी त्रुटि या डेटा हानि सहित, केवल उपयोगकर्ता की है। यह प्रोग्राम केवल सूचनात्मक और शैक्षिक उद्देश्य के लिए है।`,
+  `یہ سافٹ ویئر “جیسا ہے” کی بنیاد پر، کسی بھی صریح یا ضمنی ضمانت کے بغیر فراہم کیا جاتا ہے۔ پروگرام کے استعمال کی پوری ذمہ داری، بشمول کسی بھی خرابی یا ڈیٹا کے نقصان کے، صرف صارف پر ہے۔ یہ پروگرام صرف معلوماتی اور تعلیمی مقصد کے لیے ہے۔`,
+  `Diese Software wird „wie besehen“ bereitgestellt, ohne jegliche ausdrückliche oder stillschweigende Gewährleistung. Die gesamte Verantwortung für die Nutzung des Programms, einschließlich möglicher Fehler oder Datenverluste, liegt allein beim Nutzer. Das Programm dient ausschließlich Informations- und Lehrzwecken.`,
+  `Ce logiciel est fourni « tel quel », sans garantie d’aucune sorte, expresse ou implicite. L’utilisateur assume l’entière responsabilité de l’utilisation du programme, y compris les éventuelles défaillances ou pertes de données. Le programme est destiné uniquement à des fins d’information et d’éducation.`);
+K(`Notice`, `Внимание`, `Aviso`, `提示`, `सूचना`, `نوٹس`, `Hinweis`, `Avis`);
+K(`This application is for informational purposes only. To confirm actual weights, use certified (licensed) measuring equipment.`,
+  `Это приложение носит только информационный характер. Для подтверждения фактического веса используйте сертифицированные (лицензированные) средства измерения.`,
+  `Esta aplicación es solo informativa. Para confirmar los pesos reales, utilice equipos de medición certificados (con licencia).`,
+  `本应用仅供参考。如需确认实际重量，请使用经认证（持证）的计量设备。`,
+  `यह एप्लिकेशन केवल सूचनात्मक उद्देश्य के लिए है। वास्तविक वज़न की पुष्टि के लिए प्रमाणित (लाइसेंस प्राप्त) माप उपकरणों का उपयोग करें।`,
+  `یہ ایپلی کیشن صرف معلوماتی مقصد کے لیے ہے۔ اصل وزن کی تصدیق کے لیے مصدقہ (لائسنس یافتہ) پیمائشی آلات استعمال کریں۔`,
+  `Diese Anwendung dient nur zu Informationszwecken. Zur Bestätigung der tatsächlichen Gewichte verwenden Sie zertifizierte (geeichte) Messgeräte.`,
+  `Cette application est fournie à titre informatif uniquement. Pour confirmer les poids réels, utilisez des instruments de mesure certifiés (agréés).`);
+K(`I understand`, `Понятно`, `Entendido`, `我明白了`, `मैं समझता हूँ`, `میں سمجھتا ہوں`, `Verstanden`, `Compris`);
+K(`Stage 1`, `Этап 1`, `Etapa 1`, `第 1 步`, `चरण 1`, `مرحلہ 1`, `Schritt 1`, `Étape 1`);
+K(`Stage 2`, `Этап 2`, `Etapa 2`, `第 2 步`, `चरण 2`, `مرحلہ 2`, `Schritt 2`, `Étape 2`);
+K(`Axle and weight parameters`, `Параметры осей и весов`, `Parámetros de ejes y pesos`, `车轴和重量参数`, `एक्सल और वज़न के पैरामीटर`, `ایکسل اور وزن کے پیرامیٹرز`, `Achs- und Gewichtsparameter`, `Paramètres des essieux et des poids`);
+K(`Reset to defaults`, `Сбросить`, `Restablecer valores`, `恢复默认值`, `डिफ़ॉल्ट पर रीसेट करें`, `ڈیفالٹ پر واپس`, `Zurücksetzen`, `Réinitialiser`);
+K(`Cargo placement on a foot scale`, `Размещение груза по шкале в футах`, `Colocación de la carga en escala de pies`, `按英尺刻度放置货物`, `फ़ुट स्केल पर कार्गो की स्थिति`, `فٹ اسکیل پر کارگو کی جگہ`, `Ladungsplatzierung auf der Fußskala`, `Placement de la charge sur l’échelle en pieds`);
+K(`Cargo`, `Груз`, `Carga`, `货物`, `कार्गो`, `کارگو`, `Ladung`, `Charge`);
+K(`+ Add cargo`, `+ Добавить груз`, `+ Añadir carga`, `+ 添加货物`, `+ कार्गो जोड़ें`, `+ کارگو شامل کریں`, `+ Ladung hinzufügen`, `+ Ajouter une charge`);
+K(`Axle position`, `Положение осей`, `Posición de ejes`, `车轴位置`, `एक्सल की स्थिति`, `ایکسل کی پوزیشن`, `Achsposition`, `Position des essieux`);
+K(`Spread`, `Раздвинутые`, `Abiertos`, `展开`, `फैले हुए`, `پھیلے ہوئے`, `Gespreizt`, `Écartés`);
+K(`Tight`, `Сдвинутые`, `Cerrados`, `收紧`, `पास-पास`, `قریب قریب`, `Eng`, `Rapprochés`);
+K(`Name`, `Название`, `Nombre`, `名称`, `नाम`, `نام`, `Name`, `Nom`);
+K(`Weight`, `Вес`, `Peso`, `重量`, `वज़न`, `وزن`, `Gewicht`, `Poids`);
+K(`Length`, `Длина`, `Longitud`, `长度`, `लंबाई`, `لمبائی`, `Länge`, `Longueur`);
+K(`Height`, `Высота`, `Altura`, `高度`, `ऊँचाई`, `اونچائی`, `Höhe`, `Hauteur`);
+K(`optional`, `необязательно`, `opcional`, `可选`, `वैकल्पिक`, `اختیاری`, `optional`, `facultatif`);
+K(`Cargo center from trailer nose`, `Центр груза от носа трейлера`, `Centro de la carga desde el frente del remolque`, `货物中心距挂车前端`, `ट्रेलर के आगे से कार्गो का केंद्र`, `ٹریلر کے اگلے سرے سے کارگو کا مرکز`, `Ladungsmitte ab Trailerfront`, `Centre de la charge depuis l’avant de la remorque`);
+K(`Move toward nose by 1 ft`, `Сдвинуть к носу на 1 фут`, `Mover 1 pie hacia el frente`, `向前端移动 1 英尺`, `आगे की ओर 1 फ़ुट खिसकाएँ`, `اگلے سرے کی طرف 1 فٹ ہٹائیں`, `Um 1 ft nach vorn`, `Avancer de 1 pi vers l’avant`);
+K(`Move toward nose by 0.1 ft`, `Сдвинуть к носу на 0.1 фута`, `Mover 0.1 pies hacia el frente`, `向前端移动 0.1 英尺`, `आगे की ओर 0.1 फ़ुट खिसकाएँ`, `اگلے سرے کی طرف 0.1 فٹ ہٹائیں`, `Um 0.1 ft nach vorn`, `Avancer de 0.1 pi vers l’avant`);
+K(`Move toward tail by 0.1 ft`, `Сдвинуть к хвосту на 0.1 фута`, `Mover 0.1 pies hacia atrás`, `向后端移动 0.1 英尺`, `पीछे की ओर 0.1 फ़ुट खिसकाएँ`, `پچھلے سرے کی طرف 0.1 فٹ ہٹائیں`, `Um 0.1 ft nach hinten`, `Reculer de 0.1 pi`);
+K(`Move toward tail by 1 ft`, `Сдвинуть к хвосту на 1 фут`, `Mover 1 pie hacia atrás`, `向后端移动 1 英尺`, `पीछे की ओर 1 फ़ुट खिसकाएँ`, `پچھلے سرے کی طرف 1 فٹ ہٹائیں`, `Um 1 ft nach hinten`, `Reculer de 1 pi`);
+K(`Quick`, `Быстро`, `Rápido`, `快捷`, `त्वरित`, `فوری`, `Schnell`, `Rapide`);
+K(`Center of zone`, `По центру зоны`, `Centro de la zona`, `区域中心`, `ज़ोन का केंद्र`, `زون کا مرکز`, `Zonenmitte`, `Centre de la zone`);
+K(`Default position`, `Исходная позиция`, `Posición inicial`, `默认位置`, `डिफ़ॉल्ट स्थिति`, `ڈیفالٹ پوزیشن`, `Standardposition`, `Position par défaut`);
+K(`Delete cargo`, `Удалить груз`, `Eliminar carga`, `删除货物`, `कार्गो हटाएँ`, `کارگو حذف کریں`, `Ladung löschen`, `Supprimer la charge`);
+K(`Selected cargo center from nose, ft`, `Центр выбранного груза от носа, ft`, `Centro de la carga seleccionada desde el frente, ft`, `所选货物中心距前端（英尺）`, `चयनित कार्गो का केंद्र, आगे से (ft)`, `منتخب کارگو کا مرکز، اگلے سرے سے (ft)`, `Mitte der gewählten Ladung ab Front, ft`, `Centre de la charge sélectionnée depuis l’avant, pi`);
+K(`nose`, `нос`, `frente`, `前端`, `आगे`, `اگلا سرا`, `Front`, `avant`);
+K(`tail`, `хвост`, `atrás`, `后端`, `पीछे`, `پچھلا سرا`, `Heck`, `arrière`);
+K(`Trailer diagram with foot scale and cargo`, `Схема трейлера со шкалой в футах и грузами`, `Esquema del remolque con escala en pies y cargas`, `带英尺刻度和货物的挂车示意图`, `फ़ुट स्केल और कार्गो के साथ ट्रेलर का चित्र`, `فٹ اسکیل اور کارگو کے ساتھ ٹریلر کا خاکہ`, `Trailerschema mit Fußskala und Ladung`, `Schéma de la remorque avec échelle en pieds et charges`);
+K(`Drag cargo with a finger or mouse; tapping a cargo selects it. Tapping the scale at the top moves the selected cargo there. Green bands: allowed zone for the selected cargo center (with sliding axles: upper band for spread, lower for tight). Diamond on the deck: combined center of all cargo. Dashed wheels show the other axle position (sliding axles only).`,
+  `Тяни груз пальцем или мышью, касание груза выбирает его. Касание шкалы сверху ставит туда выбранный груз. Зелёные полосы: допустимая зона центра выбранного груза (при сдвижных осях: верхняя полоса для раздвинутых, нижняя для сдвинутых). Ромб на деке: общий центр всех грузов. Штрихом показаны колёса другого положения осей (только для сдвижных осей).`,
+  `Arrastre la carga con el dedo o el ratón; al tocar una carga se selecciona. Al tocar la escala superior se coloca allí la carga seleccionada. Bandas verdes: zona permitida para el centro de la carga seleccionada (con ejes deslizables: banda superior para abiertos, inferior para cerrados). Rombo sobre la plataforma: centro combinado de toda la carga. Las ruedas discontinuas muestran la otra posición de los ejes (solo ejes deslizables).`,
+  `用手指或鼠标拖动货物；点击货物可选中它。点击顶部刻度可将所选货物移到该位置。绿色条带：所选货物中心的允许区域（滑动车轴时：上条为展开，下条为收紧）。车板上的菱形：所有货物的合成中心。虚线车轮表示另一种车轴位置（仅限滑动车轴）。`,
+  `कार्गो को उँगली या माउस से खींचें; किसी कार्गो को छूने पर वह चयनित हो जाता है। ऊपर स्केल को छूने पर चयनित कार्गो वहीं पहुँच जाता है। हरी पट्टियाँ: चयनित कार्गो के केंद्र के लिए अनुमत क्षेत्र (स्लाइडिंग एक्सल में: ऊपरी पट्टी फैले हुए के लिए, निचली पास-पास के लिए)। डेक पर हीरा: सभी कार्गो का संयुक्त केंद्र। बिंदीदार पहिये एक्सल की दूसरी स्थिति दिखाते हैं (केवल स्लाइडिंग एक्सल)।`,
+  `کارگو کو انگلی یا ماؤس سے گھسیٹیں؛ کارگو کو چھونے سے وہ منتخب ہو جاتا ہے۔ اوپر اسکیل کو چھونے سے منتخب کارگو وہاں آ جاتا ہے۔ سبز پٹیاں: منتخب کارگو کے مرکز کے لیے جائز زون (سلائیڈنگ ایکسل میں: اوپر والی پٹی پھیلے ہوئے کے لیے، نیچے والی قریب قریب کے لیے)۔ ڈیک پر ہیرا: تمام کارگو کا مشترکہ مرکز۔ نقطہ دار پہیے ایکسل کی دوسری پوزیشن دکھاتے ہیں (صرف سلائیڈنگ ایکسل)۔`,
+  `Ladung mit Finger oder Maus ziehen; Antippen wählt eine Ladung aus. Antippen der Skala oben setzt die gewählte Ladung dorthin. Grüne Balken: zulässiger Bereich für die Mitte der gewählten Ladung (bei verschiebbaren Achsen: oberer Balken für gespreizt, unterer für eng). Raute auf dem Deck: gemeinsamer Schwerpunkt aller Ladung. Gestrichelte Räder zeigen die andere Achsposition (nur verschiebbare Achsen).`,
+  `Faites glisser la charge au doigt ou à la souris ; toucher une charge la sélectionne. Toucher l’échelle en haut y place la charge sélectionnée. Bandes vertes : zone autorisée pour le centre de la charge sélectionnée (essieux coulissants : bande du haut pour écartés, du bas pour rapprochés). Losange sur le plateau : centre combiné de toute la charge. Les roues en pointillés montrent l’autre position des essieux (essieux coulissants uniquement).`);
+K(`Axle group limits depend on the number of axles and their spacing. For example, 34,000 lb applies to a tandem spaced 96″ or less; wider spacing and three or more axles follow the bridge formula and state rules. Check the states on your route.`,
+  `Лимиты на группу осей зависят от числа осей и расстояния между ними. Например, 34,000 lb действует для тандема с расстоянием 96″ или меньше; при большем расстоянии и при трёх и более осях действуют bridge formula и правила штатов. Проверяйте штаты на маршруте.`,
+  `Los límites del grupo de ejes dependen del número de ejes y de su separación. Por ejemplo, 34,000 lb se aplica a un tándem con separación de 96″ o menos; con mayor separación y con tres o más ejes rigen la fórmula del puente (bridge formula) y las normas estatales. Revise los estados de su ruta.`,
+  `轴组限重取决于车轴数量及间距。例如，间距不超过 96″ 的双联轴适用 34,000 lb；间距更大或三轴及以上则适用桥梁公式（bridge formula）和各州规定。请核对路线上各州的规定。`,
+  `एक्सल समूह की सीमाएँ एक्सल की संख्या और उनके बीच की दूरी पर निर्भर करती हैं। उदाहरण के लिए, 96″ या उससे कम दूरी वाले टैंडम पर 34,000 lb लागू होता है; अधिक दूरी या तीन या अधिक एक्सल पर ब्रिज फ़ॉर्मूला (bridge formula) और राज्य के नियम लागू होते हैं। अपने मार्ग के राज्यों के नियम जाँच लें।`,
+  `ایکسل گروپ کی حدیں ایکسل کی تعداد اور ان کے درمیان فاصلے پر منحصر ہیں۔ مثال کے طور پر 96″ یا اس سے کم فاصلے والے ٹینڈم پر 34,000 lb لاگو ہوتا ہے؛ زیادہ فاصلے اور تین یا زیادہ ایکسل پر برج فارمولا (bridge formula) اور ریاستی قواعد لاگو ہوتے ہیں۔ اپنے راستے کی ریاستوں کے قواعد دیکھ لیں۔`,
+  `Die Grenzwerte für Achsgruppen hängen von der Achszahl und vom Achsabstand ab. Zum Beispiel gelten 34,000 lb für ein Tandem mit höchstens 96″ Abstand; bei größerem Abstand und bei drei oder mehr Achsen gelten die Bridge Formula und die Vorschriften der Bundesstaaten. Prüfen Sie die Staaten auf Ihrer Route.`,
+  `Les limites d’un groupe d’essieux dépendent du nombre d’essieux et de leur espacement. Par exemple, 34,000 lb s’appliquent à un tandem espacé de 96″ ou moins ; avec un espacement plus grand ou trois essieux ou plus, la bridge formula et les règles de chaque État s’appliquent. Vérifiez les États de votre itinéraire.`);
+K(`Weighing`, `Взвешивание`, `Pesaje`, `称重`, `वज़न`, `وزن کرنا`, `Wiegen`, `Pesée`);
+K(`Parameters`, `Параметры`, `Parámetros`, `参数`, `पैरामीटर`, `پیرامیٹرز`, `Parameter`, `Paramètres`);
+/* panels */
+K(`Trailer type`, `Тип трейлера`, `Tipo de remolque`, `挂车类型`, `ट्रेलर का प्रकार`, `ٹریلر کی قسم`, `Trailertyp`, `Type de remorque`);
+K(`Type`, `Тип`, `Tipo`, `类型`, `प्रकार`, `قسم`, `Typ`, `Type`);
+K(`Step deck 53′ (sliding tandem)`, `Step deck 53′ (сдвижной тандем)`, `Step deck 53′ (tándem deslizable)`, `阶梯式挂车 53′（滑动双联轴）`, `स्टेप डेक 53′ (स्लाइडिंग टैंडम)`, `سٹیپ ڈیک 53′ (سلائیڈنگ ٹینڈم)`, `Step Deck 53′ (verschiebbares Tandem)`, `Step deck 53′ (tandem coulissant)`);
+K(`Flatbed 53′ (sliding tandem)`, `Флетбед 53′ (сдвижной тандем)`, `Plataforma 53′ (tándem deslizable)`, `平板挂车 53′（滑动双联轴）`, `फ़्लैटबेड 53′ (स्लाइडिंग टैंडम)`, `فلیٹ بیڈ 53′ (سلائیڈنگ ٹینڈم)`, `Flatbed 53′ (verschiebbares Tandem)`, `Plateau 53′ (tandem coulissant)`);
+K(`Flatbed 53′ (fixed spread axles)`, `Флетбед 53′ (фиксированные раздвинутые оси)`, `Plataforma 53′ (ejes abiertos fijos)`, `平板挂车 53′（固定展开车轴）`, `फ़्लैटबेड 53′ (स्थिर फैले हुए एक्सल)`, `فلیٹ بیڈ 53′ (مقررہ پھیلے ہوئے ایکسل)`, `Flatbed 53′ (feste gespreizte Achsen)`, `Plateau 53′ (essieux écartés fixes)`);
+K(`RGN 53′ (3-axle)`, `RGN 53′ (3 оси)`, `RGN 53′ (3 ejes)`, `RGN 53′（3 轴）`, `RGN 53′ (3 एक्सल)`, `RGN 53′ (3 ایکسل)`, `RGN 53′ (3 Achsen)`, `RGN 53′ (3 essieux)`);
+K(`Custom`, `Свой вариант`, `Personalizado`, `自定义`, `कस्टम`, `حسب ضرورت`, `Benutzerdefiniert`, `Personnalisé`);
+K(`Fontaine-style 53′ step deck, 10 ft upper and 43 ft lower deck. Axle values are calibrated to the original scale ticket; deck heights are estimates.`,
+  `Step deck 53′ типа Fontaine: верхняя дека 10 ft, нижняя 43 ft. Значения осей откалиброваны по исходному весовому тикету; высоты дек оценочные.`,
+  `Step deck de 53′ tipo Fontaine, 10 ft de plataforma superior y 43 ft inferior. Los valores de ejes están calibrados con el ticket de báscula original; las alturas de plataforma son estimadas.`,
+  `Fontaine 型 53′ 阶梯式挂车，上层 10 ft，下层 43 ft。车轴数值按原始过磅单校准；车板高度为估算值。`,
+  `Fontaine शैली का 53′ स्टेप डेक, 10 ft ऊपरी और 43 ft निचला डेक। एक्सल के मान मूल स्केल टिकट से कैलिब्रेट किए गए हैं; डेक की ऊँचाई अनुमानित है।`,
+  `Fontaine طرز کا 53′ سٹیپ ڈیک، 10 ft اوپری اور 43 ft نچلا ڈیک۔ ایکسل کی قدریں اصل اسکیل ٹکٹ کے مطابق ترتیب دی گئی ہیں؛ ڈیک کی اونچائیاں تخمینی ہیں۔`,
+  `Step Deck 53′ im Fontaine-Stil, 10 ft Oberdeck und 43 ft Unterdeck. Die Achswerte sind auf den ursprünglichen Wiegeschein kalibriert; die Deckhöhen sind Schätzwerte.`,
+  `Step deck 53′ de type Fontaine, plateau haut de 10 ft et plateau bas de 43 ft. Les valeurs d’essieux sont calibrées sur le ticket de pesée d’origine ; les hauteurs de plateau sont estimées.`);
+K(`Flatbed with a rear-slide tandem (about 122″ open, 54″ closed, ~10,850 lb tare per manufacturer specs). Distances, heights and empty weights are estimates: measure and enter your own.`,
+  `Флетбед со сдвижным задним тандемом (около 122″ в раздвинутом и 54″ в сдвинутом положении, тара ~10,850 lb по данным производителей). Расстояния, высоты и пустые веса оценочные: измерьте и введите свои.`,
+  `Plataforma con tándem trasero deslizable (unos 122″ abierto, 54″ cerrado, tara de ~10,850 lb según los fabricantes). Las distancias, alturas y pesos en vacío son estimados: mida e introduzca los suyos.`,
+  `带后滑动双联轴的平板挂车（展开约 122″，收紧约 54″，据厂家资料自重约 10,850 lb）。距离、高度和空载重量均为估算值：请实测后填入。`,
+  `पिछले स्लाइडिंग टैंडम वाला फ़्लैटबेड (खुला लगभग 122″, बंद 54″, निर्माता के अनुसार टेयर ~10,850 lb)। दूरियाँ, ऊँचाइयाँ और खाली वज़न अनुमानित हैं: अपने मापकर दर्ज करें।`,
+  `پچھلے سلائیڈنگ ٹینڈم والا فلیٹ بیڈ (کھلا تقریباً 122″، بند 54″، مینوفیکچرر کے مطابق ٹیئر ~10,850 lb)۔ فاصلے، اونچائیاں اور خالی وزن تخمینی ہیں: خود ناپ کر درج کریں۔`,
+  `Flatbed mit hinterem verschiebbarem Tandem (ca. 122″ offen, 54″ geschlossen, Leergewicht ~10,850 lb laut Herstellerangaben). Abstände, Höhen und Leergewichte sind Schätzwerte: bitte selbst messen und eintragen.`,
+  `Plateau avec tandem arrière coulissant (environ 122″ ouvert, 54″ fermé, tare ~10,850 lb selon les fabricants). Les distances, hauteurs et poids à vide sont estimés : mesurez et saisissez les vôtres.`);
+K(`Flatbed with a fixed wide-spread tandem (122″). Distances, heights and empty weights are estimates: measure and enter your own.`,
+  `Флетбед с фиксированным широко разнесённым тандемом (122″). Расстояния, высоты и пустые веса оценочные: измерьте и введите свои.`,
+  `Plataforma con tándem fijo de separación amplia (122″). Las distancias, alturas y pesos en vacío son estimados: mida e introduzca los suyos.`,
+  `带固定宽间距双联轴（122″）的平板挂车。距离、高度和空载重量均为估算值：请实测后填入。`,
+  `स्थिर चौड़ी दूरी वाले टैंडम (122″) वाला फ़्लैटबेड। दूरियाँ, ऊँचाइयाँ और खाली वज़न अनुमानित हैं: अपने मापकर दर्ज करें।`,
+  `مقررہ چوڑے فاصلے والے ٹینڈم (122″) کے ساتھ فلیٹ بیڈ۔ فاصلے، اونچائیاں اور خالی وزن تخمینی ہیں: خود ناپ کر درج کریں۔`,
+  `Flatbed mit festem Tandem mit großem Achsabstand (122″). Abstände, Höhen und Leergewichte sind Schätzwerte: bitte selbst messen und eintragen.`,
+  `Plateau avec tandem fixe à grand écartement (122″). Les distances, hauteurs et poids à vide sont estimés : mesurez et saisissez les vôtres.`);
+K(`Removable gooseneck with a 3-axle bogie (54.5″ spacing). Gooseneck about 11.9 ft. All distances, heights and weights are rough estimates, and the raised deck over the rear bridge is not modeled. Confirm with a scale and a tape.`,
+  `Съёмный gooseneck с 3-осной тележкой (расстояние 54.5″). Gooseneck около 11.9 ft. Все расстояния, высоты и веса приблизительные, повышенная дека над задним мостом не моделируется. Проверьте весами и рулеткой.`,
+  `Cuello de ganso desmontable con bogie de 3 ejes (separación de 54.5″). Cuello de unos 11.9 ft. Todas las distancias, alturas y pesos son aproximados y la plataforma elevada sobre el puente trasero no se modela. Confirme con báscula y cinta métrica.`,
+  `可拆卸鹅颈，配 3 轴转向架（间距 54.5″）。鹅颈约 11.9 ft。所有距离、高度和重量均为粗略估算，后桥上方的升高车板未建模。请用磅秤和卷尺核实。`,
+  `हटाने योग्य गूसनेक और 3-एक्सल बोगी (54.5″ दूरी)। गूसनेक लगभग 11.9 ft। सभी दूरियाँ, ऊँचाइयाँ और वज़न मोटे अनुमान हैं, और पिछले ब्रिज के ऊपर का उठा हुआ डेक मॉडल में शामिल नहीं है। स्केल और टेप से पुष्टि करें।`,
+  `ہٹانے کے قابل گوزنیک اور 3 ایکسل بوگی (54.5″ فاصلہ)۔ گوزنیک تقریباً 11.9 ft۔ تمام فاصلے، اونچائیاں اور وزن موٹے اندازے ہیں، اور پچھلے برج کے اوپر اٹھا ہوا ڈیک ماڈل میں شامل نہیں۔ اسکیل اور ٹیپ سے تصدیق کریں۔`,
+  `Abnehmbarer Gooseneck mit 3-Achs-Drehgestell (54.5″ Abstand). Gooseneck ca. 11.9 ft. Alle Abstände, Höhen und Gewichte sind grobe Schätzungen; das erhöhte Deck über der Hinterachsbrücke wird nicht modelliert. Mit Waage und Maßband prüfen.`,
+  `Col de cygne amovible avec bogie à 3 essieux (espacement 54.5″). Col de cygne d’environ 11.9 ft. Toutes les distances, hauteurs et poids sont des estimations approximatives, et le plateau surélevé au-dessus du pont arrière n’est pas modélisé. Vérifiez avec une balance et un mètre.`);
+K(`Custom trailer: set any of the parameters below.`, `Свой трейлер: задайте любые параметры ниже.`, `Remolque personalizado: configure cualquiera de los parámetros siguientes.`, `自定义挂车：请设置下方任意参数。`, `कस्टम ट्रेलर: नीचे के कोई भी पैरामीटर सेट करें।`, `حسب ضرورت ٹریلر: نیچے کے کوئی بھی پیرامیٹر ترتیب دیں۔`, `Benutzerdefinierter Trailer: beliebige Parameter unten einstellen.`, `Remorque personnalisée : réglez les paramètres ci-dessous.`);
+K(`upper deck`, `верхняя дека`, `plataforma superior`, `上层车板`, `ऊपरी डेक`, `اوپری ڈیک`, `Oberdeck`, `plateau haut`);
+K(`gooseneck`, `gooseneck`, `cuello de ganso`, `鹅颈`, `गूसनेक`, `گوزنیک`, `Gooseneck`, `col de cygne`);
+K(`lower deck`, `нижняя дека`, `plataforma inferior`, `下层车板`, `निचला डेक`, `نچلا ڈیک`, `Unterdeck`, `plateau bas`);
+K(`flat deck`, `ровная дека`, `plataforma plana`, `平板`, `समतल डेक`, `ہموار ڈیک`, `Flachdeck`, `plateau plat`);
+K(`well and rear deck`, `колодец и задняя дека`, `foso y plataforma trasera`, `凹槽和后部车板`, `वेल और पिछला डेक`, `ویل اور پچھلا ڈیک`, `Senke und Heckdeck`, `puits et plateau arrière`);
+K(`Advanced trailer parameters`, `Расширенные параметры трейлера`, `Parámetros avanzados del remolque`, `挂车高级参数`, `ट्रेलर के उन्नत पैरामीटर`, `ٹریلر کے جدید پیرامیٹرز`, `Erweiterte Trailerparameter`, `Paramètres avancés de la remorque`);
+K(`Trailer length`, `Длина трейлера`, `Longitud del remolque`, `挂车长度`, `ट्रेलर की लंबाई`, `ٹریلر کی لمبائی`, `Trailerlänge`, `Longueur de la remorque`);
+K(`Upper deck / gooseneck length`, `Длина верхней деки / gooseneck`, `Longitud plataforma superior / cuello`, `上层车板/鹅颈长度`, `ऊपरी डेक / गूसनेक की लंबाई`, `اوپری ڈیک / گوزنیک کی لمبائی`, `Länge Oberdeck / Gooseneck`, `Longueur plateau haut / col de cygne`);
+K(`Kingpin from nose`, `Kingpin от носа`, `Kingpin desde el frente`, `牵引销距前端`, `आगे से किंगपिन`, `اگلے سرے سے کنگ پن`, `Kingpin ab Front`, `Kingpin depuis l’avant`);
+K(`Number of trailer axles`, `Число осей трейлера`, `Número de ejes del remolque`, `挂车车轴数量`, `ट्रेलर के एक्सल की संख्या`, `ٹریلر کے ایکسل کی تعداد`, `Anzahl der Trailerachsen`, `Nombre d’essieux de la remorque`);
+K(`Upper deck / gooseneck height`, `Высота верхней деки / gooseneck`, `Altura plataforma superior / cuello`, `上层车板/鹅颈高度`, `ऊपरी डेक / गूसनेक की ऊँचाई`, `اوپری ڈیک / گوزنیک کی اونچائی`, `Höhe Oberdeck / Gooseneck`, `Hauteur plateau haut / col de cygne`);
+K(`Lower deck height`, `Высота нижней деки`, `Altura de la plataforma inferior`, `下层车板高度`, `निचले डेक की ऊँचाई`, `نچلے ڈیک کی اونچائی`, `Höhe Unterdeck`, `Hauteur du plateau bas`);
+K(`Legal height limit`, `Допустимая высота`, `Altura máxima legal`, `法定限高`, `कानूनी ऊँचाई सीमा`, `قانونی اونچائی کی حد`, `Gesetzliche Höhengrenze`, `Hauteur légale maximale`);
+K(`Sliding axles (spread / tight positions)`, `Сдвижные оси (положения раздвинуто / сдвинуто)`, `Ejes deslizables (posiciones abiertos / cerrados)`, `滑动车轴（展开/收紧位置）`, `स्लाइडिंग एक्सल (फैले / पास-पास स्थितियाँ)`, `سلائیڈنگ ایکسل (پھیلے / قریب قریب پوزیشنیں)`, `Verschiebbare Achsen (gespreizt / eng)`, `Essieux coulissants (positions écartés / rapprochés)`);
+K(`Cargo weight, length and position are set in Stage 2, where the Add button is.`, `Вес, длина и положение грузов задаются на этапе 2, там же кнопка добавления.`, `El peso, la longitud y la posición de la carga se definen en la Etapa 2, donde está el botón Añadir.`, `货物的重量、长度和位置在第 2 步中设置，添加按钮也在那里。`, `कार्गो का वज़न, लंबाई और स्थिति चरण 2 में तय होती है, जहाँ जोड़ने का बटन है।`, `کارگو کا وزن، لمبائی اور پوزیشن مرحلہ 2 میں طے ہوتی ہے، جہاں شامل کرنے کا بٹن ہے۔`, `Gewicht, Länge und Position der Ladung werden in Schritt 2 festgelegt, dort befindet sich auch die Schaltfläche zum Hinzufügen.`, `Le poids, la longueur et la position des charges se règlent à l’étape 2, où se trouve le bouton Ajouter.`);
+K(`Limits`, `Лимиты`, `Límites`, `限值`, `सीमाएँ`, `حدیں`, `Grenzwerte`, `Limites`);
+K(`Steer`, null, null, `转向轴`, `स्टीयर`, `اسٹیئر`);
+K(`Drive`, null, null, `驱动轴`, `ड्राइव`, `ڈرائیو`);
+K(`Trailer`, null, null, `挂车轴`, `ट्रेलर`, `ٹریلر`);
+K(`Gross`, null, `Total (gross)`, `总重`, `ग्रॉस`, `گراس`, `Gesamt (gross)`, `Total (gross)`);
+K(`Drive (tandem)`, `Drive (тандем)`, `Drive (tándem)`, `驱动轴（双联）`, `ड्राइव (टैंडम)`, `ڈرائیو (ٹینڈم)`, `Drive (Tandem)`, `Drive (tandem)`);
+K(`Trailer axle group`, `Группа осей трейлера`, `Grupo de ejes del remolque`, `挂车轴组`, `ट्रेलर एक्सल समूह`, `ٹریلر ایکسل گروپ`, `Trailer-Achsgruppe`, `Groupe d’essieux de la remorque`);
+K(`Kingpin → rear axle`, `Kingpin → задняя ось`, `Kingpin → eje trasero`, `牵引销 → 后轴`, `किंगपिन → पिछला एक्सल`, `کنگ پن → پچھلا ایکسل`, `Kingpin → Hinterachse`, `Kingpin → essieu arrière`);
+K(`no check`, `не проверять`, `sin comprobar`, `不检查`, `जाँच नहीं`, `جانچ نہیں`, `keine Prüfung`, `pas de contrôle`);
+K(`Minimum margin: drive, trailer, gross`, `Минимальный запас: drive, trailer, gross`, `Margen mínimo: drive, trailer, gross`, `最小余量：驱动轴、挂车轴、总重`, `न्यूनतम मार्जिन: ड्राइव, ट्रेलर, ग्रॉस`, `کم از کم مارجن: ڈرائیو، ٹریلر، گراس`, `Mindestreserve: Drive, Trailer, Gross`, `Marge minimale : drive, trailer, gross`);
+K(`Minimum margin: steer`, `Минимальный запас: steer`, `Margen mínimo: steer`, `最小余量：转向轴`, `न्यूनतम मार्जिन: स्टीयर`, `کم از کم مارجن: اسٹیئر`, `Mindestreserve: Steer`, `Marge minimale : steer`);
+K(`Steer 12,000 is a tire and axle guideline. An empty steer already sits near 11,700, so its margin is set separately and smaller. The KPRA limit depends on the state (about 40 ft in California). An empty field disables the check.`,
+  `Steer 12,000 — ориентир по шинам и оси. Пустой steer уже около 11,700, поэтому запас для него задан отдельно и меньше. Лимит KPRA зависит от штата (в Калифорнии около 40 ft). Пустое поле отключает проверку.`,
+  `Steer 12,000 es una referencia por neumáticos y eje. El steer en vacío ya ronda 11,700, por eso su margen se fija aparte y es menor. El límite KPRA depende del estado (unos 40 ft en California). Un campo vacío desactiva la comprobación.`,
+  `转向轴 12,000 是按轮胎和车轴给出的参考值。空车转向轴已接近 11,700，因此其余量单独设置且更小。KPRA 限值因州而异（加州约 40 ft）。留空则不进行检查。`,
+  `स्टीयर 12,000 टायर और एक्सल के हिसाब से एक संदर्भ मान है। खाली स्टीयर पहले से लगभग 11,700 पर होता है, इसलिए उसका मार्जिन अलग और छोटा रखा गया है। KPRA की सीमा राज्य पर निर्भर करती है (कैलिफ़ोर्निया में लगभग 40 ft)। खाली फ़ील्ड जाँच बंद कर देता है।`,
+  `اسٹیئر 12,000 ٹائر اور ایکسل کے لحاظ سے ایک رہنما قدر ہے۔ خالی اسٹیئر پہلے ہی تقریباً 11,700 پر ہوتا ہے، اس لیے اس کا مارجن الگ اور چھوٹا رکھا گیا ہے۔ KPRA کی حد ریاست پر منحصر ہے (کیلیفورنیا میں تقریباً 40 ft)۔ خالی خانہ جانچ بند کر دیتا ہے۔`,
+  `Steer 12,000 ist ein Richtwert für Reifen und Achse. Der leere Steer liegt schon bei etwa 11,700, daher ist seine Reserve separat und kleiner angesetzt. Das KPRA-Limit hängt vom Bundesstaat ab (in Kalifornien etwa 40 ft). Ein leeres Feld deaktiviert die Prüfung.`,
+  `Steer 12,000 est une valeur indicative selon les pneus et l’essieu. Le steer à vide est déjà proche de 11,700, sa marge est donc réglée séparément et plus petite. La limite KPRA dépend de l’État (environ 40 ft en Californie). Un champ vide désactive le contrôle.`);
+K(`Trailer axles and empty weights`, `Оси трейлера и пустые веса`, `Ejes del remolque y pesos en vacío`, `挂车车轴和空载重量`, `ट्रेलर एक्सल और खाली वज़न`, `ٹریلر ایکسل اور خالی وزن`, `Trailerachsen und Leergewichte`, `Essieux de la remorque et poids à vide`);
+K(`Steer, empty`, `Steer, пустой`, `Steer, vacío`, `转向轴，空载`, `स्टीयर, खाली`, `اسٹیئر، خالی`, `Steer, leer`, `Steer, à vide`);
+K(`Drive, empty`, `Drive, пустой`, `Drive, vacío`, `驱动轴，空载`, `ड्राइव, खाली`, `ڈرائیو، خالی`, `Drive, leer`, `Drive, à vide`);
+K(`Trailer, empty`, `Trailer, пустой`, `Trailer, vacío`, `挂车轴，空载`, `ट्रेलर, खाली`, `ٹریلر، خالی`, `Trailer, leer`, `Trailer, à vide`);
+K(`Kingpin → axle center`, `Kingpin → центр осей`, `Kingpin → centro de ejes`, `牵引销 → 车轴中心`, `किंगपिन → एक्सल का केंद्र`, `کنگ پن → ایکسل کا مرکز`, `Kingpin → Achsmitte`, `Kingpin → centre des essieux`);
+K(`Between adjacent trailer axles`, `Между соседними осями трейлера`, `Entre ejes contiguos del remolque`, `相邻挂车轴之间`, `ट्रेलर के आसन्न एक्सल के बीच`, `ٹریلر کے متصل ایکسل کے درمیان`, `Zwischen benachbarten Trailerachsen`, `Entre essieux adjacents de la remorque`);
+K(`Fixed`, `Фикс.`, `Fijos`, `固定`, `स्थिर`, `مقررہ`, `Fest`, `Fixes`);
+K(`<b>The kingpin → axle center and axle spacing distances are estimates.</b> Measure with a tape from the kingpin to the midpoint of the trailer axle group (for example, between the outer axles) and enter it here. Empty weights can be set separately for each position.`,
+  `<b>Расстояния kingpin → центр осей и между осями — оценки.</b> Измерьте рулеткой от kingpin до середины группы осей трейлера (например, между крайними осями) и впишите сюда. Пустые веса можно задать отдельно для каждого положения.`,
+  `<b>Las distancias kingpin → centro de ejes y entre ejes son estimaciones.</b> Mida con cinta desde el kingpin hasta el punto medio del grupo de ejes del remolque (por ejemplo, entre los ejes extremos) e introdúzcalo aquí. Los pesos en vacío se pueden fijar por separado para cada posición.`,
+  `<b>牵引销到车轴中心以及轴间距离均为估算值。</b>请用卷尺量出牵引销到挂车轴组中点（例如两端车轴之间）的距离并填入此处。空载重量可针对每个位置分别设置。`,
+  `<b>किंगपिन से एक्सल केंद्र और एक्सल के बीच की दूरियाँ अनुमान हैं।</b> टेप से किंगपिन से ट्रेलर एक्सल समूह के मध्य बिंदु (जैसे बाहरी एक्सल के बीच) तक नापकर यहाँ दर्ज करें। खाली वज़न हर स्थिति के लिए अलग सेट किया जा सकता है।`,
+  `<b>کنگ پن سے ایکسل کے مرکز تک اور ایکسل کے درمیان کے فاصلے اندازے ہیں۔</b> ٹیپ سے کنگ پن سے ٹریلر ایکسل گروپ کے درمیانی نقطے تک (مثلاً بیرونی ایکسل کے درمیان) ناپ کر یہاں درج کریں۔ خالی وزن ہر پوزیشن کے لیے الگ مقرر کیا جا سکتا ہے۔`,
+  `<b>Die Abstände Kingpin → Achsmitte und zwischen den Achsen sind Schätzwerte.</b> Messen Sie mit dem Maßband vom Kingpin bis zur Mitte der Trailer-Achsgruppe (z. B. zwischen den äußeren Achsen) und tragen Sie den Wert hier ein. Leergewichte lassen sich für jede Position separat festlegen.`,
+  `<b>Les distances kingpin → centre des essieux et entre essieux sont des estimations.</b> Mesurez au mètre du kingpin jusqu’au milieu du groupe d’essieux de la remorque (par exemple entre les essieux extérieurs) et saisissez-la ici. Les poids à vide peuvent être réglés séparément pour chaque position.`);
+K(`Tractor and air gauge`, `Тягач и манометр`, `Tractor y manómetro de aire`, `牵引车和气压表`, `ट्रैक्टर और एयर गेज`, `ٹریکٹر اور ایئر گیج`, `Zugmaschine und Luftdruckanzeige`, `Tracteur et manomètre`);
+K(`Share of kingpin load on steer`, `Доля нагрузки kingpin на steer`, `Parte de la carga del kingpin en el steer`, `牵引销载荷分给转向轴的比例`, `स्टीयर पर किंगपिन भार का हिस्सा`, `اسٹیئر پر کنگ پن لوڈ کا حصہ`, `Anteil der Kingpin-Last auf dem Steer`, `Part de la charge du kingpin sur le steer`);
+K(`Gauge: weight at 0 psi`, `Манометр: вес при 0 psi`, `Manómetro: peso a 0 psi`, `气压表：0 psi 时的重量`, `गेज: 0 psi पर वज़न`, `گیج: 0 psi پر وزن`, `Anzeige: Gewicht bei 0 psi`, `Manomètre : poids à 0 psi`);
+K(`Gauge: lb per 1 psi`, `Манометр: lb на 1 psi`, `Manómetro: lb por 1 psi`, `气压表：每 1 psi 对应 lb`, `गेज: प्रति 1 psi lb`, `گیج: فی 1 psi lb`, `Anzeige: lb pro 1 psi`, `Manomètre : lb par 1 psi`);
+K(`A negative share means the fifth wheel sits slightly behind the drive tandem center, so cargo slightly unloads the steer. The gauge line was fitted to three readings (18, 48 and 53 psi) and suits only that tractor.`,
+  `Отрицательная доля означает, что пятое колесо стоит чуть позади центра drive-тандема, и груз слегка разгружает steer. Линия манометра подогнана по трём замерам (18, 48 и 53 psi) и подходит только к тому тягачу.`,
+  `Una parte negativa significa que la quinta rueda queda ligeramente detrás del centro del tándem de tracción, así que la carga descarga un poco el steer. La recta del manómetro se ajustó a tres lecturas (18, 48 y 53 psi) y solo sirve para ese tractor.`,
+  `负值表示第五轮位于驱动双联轴中心稍后方，因此货物会使转向轴略微减载。气压表曲线按三次读数（18、48 和 53 psi）拟合，仅适用于该牵引车。`,
+  `ऋणात्मक हिस्से का मतलब है कि फ़िफ़्थ व्हील ड्राइव टैंडम के केंद्र से थोड़ा पीछे है, इसलिए कार्गो स्टीयर का थोड़ा भार घटाता है। गेज की रेखा तीन रीडिंग (18, 48 और 53 psi) पर फ़िट की गई थी और केवल उसी ट्रैक्टर के लिए उपयुक्त है।`,
+  `منفی حصے کا مطلب ہے کہ فِفتھ وہیل ڈرائیو ٹینڈم کے مرکز سے ذرا پیچھے ہے، اس لیے کارگو اسٹیئر کا تھوڑا بوجھ کم کرتا ہے۔ گیج کی لکیر تین ریڈنگز (18، 48 اور 53 psi) پر فٹ کی گئی تھی اور صرف اسی ٹریکٹر کے لیے موزوں ہے۔`,
+  `Ein negativer Anteil bedeutet, dass die Sattelkupplung etwas hinter der Mitte des Antriebstandems sitzt, sodass die Ladung den Steer leicht entlastet. Die Anzeigekurve wurde an drei Messwerte (18, 48 und 53 psi) angepasst und passt nur zu dieser Zugmaschine.`,
+  `Une part négative signifie que la sellette se trouve légèrement derrière le centre du tandem moteur, si bien que la charge décharge un peu le steer. La droite du manomètre a été ajustée sur trois mesures (18, 48 et 53 psi) et ne convient qu’à ce tracteur.`);
+K(`{name}: <b>{len} ft</b>, from {u} to {t} ft from the nose.`, `{name}: <b>{len} ft</b>, от {u} до {t} ft от носа.`, `{name}: <b>{len} ft</b>, de {u} a {t} ft desde el frente.`, `{name}：<b>{len} ft</b>，距前端 {u} 至 {t} ft。`, `{name}: <b>{len} ft</b>, आगे से {u} से {t} ft तक।`, `{name}: <b>{len} ft</b>، اگلے سرے سے {u} سے {t} ft تک۔`, `{name}: <b>{len} ft</b>, von {u} bis {t} ft ab Front.`, `{name} : <b>{len} ft</b>, de {u} à {t} ft depuis l’avant.`);
+K(`{name}: <b>{t} ft</b> from the nose.`, `{name}: <b>{t} ft</b> от носа.`, `{name}: <b>{t} ft</b> desde el frente.`, `{name}：距前端 <b>{t} ft</b>。`, `{name}: आगे से <b>{t} ft</b>।`, `{name}: اگلے سرے سے <b>{t} ft</b>۔`, `{name}: <b>{t} ft</b> ab Front.`, `{name} : <b>{t} ft</b> depuis l’avant.`);
+K(`Single trailer axle: 20,000 lb is the usual federal single-axle limit.`, `Одна ось трейлера: 20,000 lb — обычный федеральный лимит на одиночную ось.`, `Un solo eje de remolque: 20,000 lb es el límite federal habitual para un eje simple.`, `单根挂车轴：联邦单轴限重通常为 20,000 lb。`, `एकल ट्रेलर एक्सल: 20,000 lb सामान्य संघीय एकल-एक्सल सीमा है।`, `اکیلا ٹریلر ایکسل: 20,000 lb عام وفاقی سنگل ایکسل حد ہے۔`, `Einzelne Trailerachse: 20,000 lb ist die übliche Bundesgrenze für eine Einzelachse.`, `Essieu unique de remorque : 20,000 lb est la limite fédérale habituelle pour un essieu simple.`);
+K(`Federal bridge formula for {n} trailer axles at this spacing: {list}. Axle ratings and state rules can be lower. Compare with the trailer axle group limit above.`,
+  `Федеральная bridge formula для {n} осей трейлера при таком расстоянии: {list}. Рейтинги осей и правила штатов могут быть ниже. Сравните с лимитом группы осей трейлера выше.`,
+  `Fórmula federal del puente para {n} ejes de remolque con esta separación: {list}. Las capacidades de los ejes y las normas estatales pueden ser menores. Compare con el límite del grupo de ejes del remolque indicado arriba.`,
+  `按此间距，{n} 根挂车轴的联邦桥梁公式限值：{list}。车轴额定值和各州规定可能更低。请与上方的挂车轴组限值对照。`,
+  `इस दूरी पर {n} ट्रेलर एक्सल के लिए संघीय ब्रिज फ़ॉर्मूला: {list}। एक्सल रेटिंग और राज्य के नियम इससे कम हो सकते हैं। ऊपर दी गई ट्रेलर एक्सल समूह सीमा से तुलना करें।`,
+  `اس فاصلے پر {n} ٹریلر ایکسل کے لیے وفاقی برج فارمولا: {list}۔ ایکسل ریٹنگز اور ریاستی قواعد اس سے کم ہو سکتے ہیں۔ اوپر دی گئی ٹریلر ایکسل گروپ کی حد سے موازنہ کریں۔`,
+  `Bundes-Bridge-Formula für {n} Trailerachsen bei diesem Abstand: {list}. Achslastgrenzen und staatliche Regeln können niedriger sein. Mit der oben eingestellten Grenze der Trailer-Achsgruppe vergleichen.`,
+  `Bridge formula fédérale pour {n} essieux de remorque à cet espacement : {list}. Les capacités des essieux et les règles des États peuvent être plus basses. Comparez avec la limite du groupe d’essieux de la remorque ci-dessus.`);
+K(`spread`, `раздвинутые`, `abiertos`, `展开`, `फैले हुए`, `پھیلے ہوئے`, `gespreizt`, `écartés`);
+K(`tight`, `сдвинутые`, `cerrados`, `收紧`, `पास-पास`, `قریب قریب`, `eng`, `rapprochés`);
+K(`axles`, `оси`, `ejes`, `车轴`, `एक्सल`, `ایکسل`, `Achsen`, `essieux`);
+K(`Spread axles`, `Раздвинутые оси`, `Ejes abiertos`, `展开的车轴`, `फैले हुए एक्सल`, `پھیلے ہوئے ایکسل`, `Gespreizte Achsen`, `Essieux écartés`);
+K(`Tight axles`, `Сдвинутые оси`, `Ejes cerrados`, `收紧的车轴`, `पास-पास एक्सल`, `قریب قریب ایکسل`, `Enge Achsen`, `Essieux rapprochés`);
+K(`Trailer axles`, `Оси трейлера`, `Ejes del remolque`, `挂车车轴`, `ट्रेलर एक्सल`, `ٹریلر ایکسل`, `Trailerachsen`, `Essieux de la remorque`);
+/* scene */
+K(`no allowed position`, `нет допустимых положений`, `sin posición permitida`, `无允许位置`, `कोई अनुमत स्थिति नहीं`, `کوئی جائز پوزیشن نہیں`, `keine zulässige Position`, `aucune position autorisée`);
+K(`kingpin {n}`, null, null, `牵引销 {n}`, `किंगपिन {n}`, `کنگ پن {n}`);
+K(`kingpin → {name} {n} ft`, null, null, `牵引销 → {name} {n} ft`, `किंगपिन → {name} {n} ft`, `کنگ پن → {name} {n} ft`);
+K(`kingpin → axle center {n} ft`, `kingpin → центр осей {n} ft`, `kingpin → centro de ejes {n} ft`, `牵引销 → 车轴中心 {n} ft`, `किंगपिन → एक्सल केंद्र {n} ft`, `کنگ پن → ایکسل مرکز {n} ft`, `Kingpin → Achsmitte {n} ft`, `kingpin → centre des essieux {n} ft`);
+K(`{name}: {w} lb, {len} ft, center {c} ft`, `{name}: {w} lb, {len} ft, центр {c} ft`, `{name}: {w} lb, {len} ft, centro {c} ft`, `{name}：{w} lb，{len} ft，中心 {c} ft`, `{name}: {w} lb, {len} ft, केंद्र {c} ft`, `{name}: {w} lb، {len} ft، مرکز {c} ft`, `{name}: {w} lb, {len} ft, Mitte {c} ft`, `{name} : {w} lb, {len} ft, centre {c} ft`);
+K(`Combined center of all cargo: {n} ft from nose`, `Общий центр всех грузов: {n} ft от носа`, `Centro combinado de toda la carga: {n} ft desde el frente`, `所有货物的合成中心：距前端 {n} ft`, `सभी कार्गो का संयुक्त केंद्र: आगे से {n} ft`, `تمام کارگو کا مشترکہ مرکز: اگلے سرے سے {n} ft`, `Gemeinsamer Schwerpunkt der Ladung: {n} ft ab Front`, `Centre combiné de toute la charge : {n} ft depuis l’avant`);
+/* results */
+K(`limit {n}`, `лимит {n}`, `límite {n}`, `限值 {n}`, `सीमा {n}`, `حد {n}`, `Limit {n}`, `limite {n}`);
+K(`over {n}`, `перегруз {n}`, `exceso {n}`, `超重 {n}`, `अधिक {n}`, `زائد {n}`, `über {n}`, `dépassement {n}`);
+K(`only {n} left`, `запас всего {n}`, `quedan solo {n}`, `仅剩 {n}`, `केवल {n} शेष`, `صرف {n} باقی`, `nur {n} übrig`, `reste {n} seulement`);
+K(`{n} spare`, `запас {n}`, `{n} de margen`, `余量 {n}`, `{n} शेष`, `{n} باقی`, `{n} Reserve`, `{n} de marge`);
+K(`drive at limit ≈ {n}`, `drive на лимите ≈ {n}`, `drive en el límite ≈ {n}`, `驱动轴达限值时 ≈ {n}`, `सीमा पर ड्राइव ≈ {n}`, `حد پر ڈرائیو ≈ {n}`, `Drive am Limit ≈ {n}`, `drive à la limite ≈ {n}`);
+K(`expected reading`, `ожидаемое показание`, `lectura esperada`, `预期读数`, `अपेक्षित रीडिंग`, `متوقع ریڈنگ`, `erwartete Anzeige`, `lecture attendue`);
+K(`limit {n} ft`, `лимит {n} ft`, `límite {n} ft`, `限值 {n} ft`, `सीमा {n} ft`, `حد {n} ft`, `Limit {n} ft`, `limite {n} ft`);
+K(`no limit set`, `лимит не задан`, `sin límite definido`, `未设限值`, `सीमा तय नहीं`, `حد مقرر نہیں`, `kein Limit gesetzt`, `aucune limite définie`);
+K(`{n} ft over`, `длиннее на {n} ft`, `{n} ft de más`, `超出 {n} ft`, `{n} ft अधिक`, `{n} ft زائد`, `{n} ft zu lang`, `{n} ft en trop`);
+K(`within limit`, `в пределах`, `dentro del límite`, `在限值内`, `सीमा के भीतर`, `حد کے اندر`, `innerhalb des Limits`, `dans la limite`);
+K(`Cargo {n}`, `Груз {n}`, `Carga {n}`, `货物 {n}`, `कार्गो {n}`, `کارگو {n}`, `Ladung {n}`, `Charge {n}`);
+/* readout */
+K(`{name}: center {x} ft from nose ({ftin}), {k} ft from kingpin. Edges: {a} and {b} ft.`, `{name}: центр {x} ft от носа ({ftin}), {k} ft от kingpin. Края: {a} и {b} ft.`, `{name}: centro a {x} ft del frente ({ftin}), a {k} ft del kingpin. Bordes: {a} y {b} ft.`, `{name}：中心距前端 {x} ft（{ftin}），距牵引销 {k} ft。两端：{a} 和 {b} ft。`, `{name}: केंद्र आगे से {x} ft ({ftin}), किंगपिन से {k} ft। किनारे: {a} और {b} ft।`, `{name}: مرکز اگلے سرے سے {x} ft ({ftin})، کنگ پن سے {k} ft۔ کنارے: {a} اور {b} ft۔`, `{name}: Mitte {x} ft ab Front ({ftin}), {k} ft ab Kingpin. Kanten: {a} und {b} ft.`, `{name} : centre à {x} ft de l’avant ({ftin}), à {k} ft du kingpin. Bords : {a} et {b} ft.`);
+K(`Total cargo: {n} pieces, {w} lb, combined center {c} ft from nose ({ftin}).`, `Всего грузов: {n}, вес {w} lb, общий центр {c} ft от носа ({ftin}).`, `Total: {n} cargas, {w} lb, centro combinado a {c} ft del frente ({ftin}).`, `货物共 {n} 件，{w} lb，合成中心距前端 {c} ft（{ftin}）。`, `कुल कार्गो: {n} नग, {w} lb, संयुक्त केंद्र आगे से {c} ft ({ftin})।`, `کل کارگو: {n} عدد، {w} lb، مشترکہ مرکز اگلے سرے سے {c} ft ({ftin})۔`, `Ladung gesamt: {n} Stück, {w} lb, gemeinsamer Schwerpunkt {c} ft ab Front ({ftin}).`, `Charge totale : {n} pièces, {w} lb, centre combiné à {c} ft de l’avant ({ftin}).`);
+K(`Center zone for “{name}” with at least {m} lb margin on drive and trailer (steer: {ms} lb), other cargo left as is: {parts}.`, `Зона центра для «{name}» с запасом не меньше {m} lb на drive и trailer (steer: {ms} lb), остальные грузы стоят как сейчас: {parts}.`, `Zona del centro para «{name}» con margen de al menos {m} lb en drive y trailer (steer: {ms} lb), con el resto de la carga como está: {parts}.`, `“{name}”的中心允许区域（驱动轴和挂车轴余量不少于 {m} lb，转向轴 {ms} lb），其余货物保持不动：{parts}。`, `“{name}” के केंद्र का क्षेत्र, ड्राइव और ट्रेलर पर कम से कम {m} lb मार्जिन के साथ (स्टीयर: {ms} lb), बाकी कार्गो जैसे हैं वैसे: {parts}।`, `“{name}” کے مرکز کا زون، ڈرائیو اور ٹریلر پر کم از کم {m} lb مارجن کے ساتھ (اسٹیئر: {ms} lb)، باقی کارگو جیسا ہے ویسا: {parts}۔`, `Zulässiger Mittelpunktbereich für „{name}“ mit mindestens {m} lb Reserve auf Drive und Trailer (Steer: {ms} lb), übrige Ladung unverändert: {parts}.`, `Zone du centre pour « {name} » avec au moins {m} lb de marge sur drive et trailer (steer : {ms} lb), autres charges inchangées : {parts}.`);
+K(`{name}: front edge ({f} ft) reaches the {upper}. The {lower} starts at {u} ft.`, `{name}: передний край ({f} ft) заходит на зону «{upper}». Зона «{lower}» начинается с {u} ft.`, `{name}: el borde delantero ({f} ft) invade la zona «{upper}». La zona «{lower}» empieza a {u} ft.`, `{name}：前缘（{f} ft）进入“{upper}”区域。“{lower}”从 {u} ft 处开始。`, `{name}: अगला किनारा ({f} ft) “{upper}” क्षेत्र में आ रहा है। “{lower}” {u} ft से शुरू होता है।`, `{name}: اگلا کنارہ ({f} ft) “{upper}” کے حصے میں آ رہا ہے۔ “{lower}” {u} ft سے شروع ہوتا ہے۔`, `{name}: Vorderkante ({f} ft) ragt in den Bereich „{upper}“. „{lower}“ beginnt bei {u} ft.`, `{name} : le bord avant ({f} ft) empiète sur la zone « {upper} ». La zone « {lower} » commence à {u} ft.`);
+K(`{name}: rear edge ({r} ft) extends past the trailer tail ({t} ft).`, `{name}: задний край ({r} ft) выходит за хвост трейлера ({t} ft).`, `{name}: el borde trasero ({r} ft) sobresale por detrás del remolque ({t} ft).`, `{name}：后缘（{r} ft）超出挂车尾部（{t} ft）。`, `{name}: पिछला किनारा ({r} ft) ट्रेलर के पिछले सिरे ({t} ft) से बाहर निकल रहा है।`, `{name}: پچھلا کنارہ ({r} ft) ٹریلر کے پچھلے سرے ({t} ft) سے باہر نکل رہا ہے۔`, `{name}: Hinterkante ({r} ft) ragt über das Trailerheck ({t} ft) hinaus.`, `{name} : le bord arrière ({r} ft) dépasse l’arrière de la remorque ({t} ft).`);
+K(`{a} and {b} overlap by {n} ft.`, `{a} и {b} пересекаются на {n} ft.`, `{a} y {b} se solapan {n} ft.`, `{a} 与 {b} 重叠 {n} ft。`, `{a} और {b} {n} ft तक एक-दूसरे पर चढ़े हुए हैं।`, `{a} اور {b} {n} ft تک ایک دوسرے پر چڑھے ہوئے ہیں۔`, `{a} und {b} überlappen sich um {n} ft.`, `{a} et {b} se chevauchent sur {n} ft.`);
+K(`Combined cargo center is behind the axle center: the kingpin unloads and trailer load exceeds the cargo weight.`, `Общий центр грузов стоит за центром осей: kingpin разгружается, нагрузка на trailer больше веса груза.`, `El centro combinado de la carga está detrás del centro de ejes: el kingpin se descarga y la carga del trailer supera el peso de la carga.`, `货物合成中心位于车轴中心之后：牵引销减载，挂车轴载荷超过货物重量。`, `कार्गो का संयुक्त केंद्र एक्सल केंद्र के पीछे है: किंगपिन का भार घटता है और ट्रेलर पर भार कार्गो के वज़न से अधिक हो जाता है।`, `کارگو کا مشترکہ مرکز ایکسل کے مرکز کے پیچھے ہے: کنگ پن کا بوجھ کم ہوتا ہے اور ٹریلر پر بوجھ کارگو کے وزن سے زیادہ ہو جاتا ہے۔`, `Der gemeinsame Ladungsschwerpunkt liegt hinter der Achsmitte: Der Kingpin wird entlastet und die Trailerlast übersteigt das Ladungsgewicht.`, `Le centre combiné de la charge est derrière le centre des essieux : le kingpin se décharge et la charge sur la remorque dépasse le poids de la charge.`);
+K(`Gross is over the limit. Moving the cargo will not fix it; weight must come off.`, `Gross выше лимита. Сдвиг груза это не исправит, нужно снять вес.`, `El gross supera el límite. Mover la carga no lo arregla; hay que quitar peso.`, `总重超过限值。移动货物无法解决，必须减重。`, `ग्रॉस सीमा से ऊपर है। कार्गो खिसकाने से यह ठीक नहीं होगा; वज़न घटाना होगा।`, `گراس حد سے زیادہ ہے۔ کارگو ہٹانے سے یہ ٹھیک نہیں ہوگا؛ وزن کم کرنا ہوگا۔`, `Das Gesamtgewicht liegt über dem Limit. Verschieben der Ladung hilft nicht; es muss Gewicht runter.`, `Le poids total dépasse la limite. Déplacer la charge n’y changera rien ; il faut retirer du poids.`);
+K(`{name}: top at {top} (deck {d}″ + cargo {h}) is {over} over the {lim} height limit.`, `{name}: верх на высоте {top} (дека {d}″ + груз {h}) — на {over} выше лимита {lim}.`, `{name}: la parte superior está a {top} (plataforma {d}″ + carga {h}), {over} por encima del límite de altura de {lim}.`, `{name}：顶部高度 {top}（车板 {d}″ + 货物 {h}），比 {lim} 的限高高出 {over}。`, `{name}: ऊपरी सिरा {top} पर (डेक {d}″ + कार्गो {h}), {lim} की ऊँचाई सीमा से {over} अधिक।`, `{name}: اوپری سرا {top} پر (ڈیک {d}″ + کارگو {h})، {lim} کی اونچائی کی حد سے {over} زیادہ۔`, `{name}: Oberkante bei {top} (Deck {d}″ + Ladung {h}), {over} über der Höhengrenze von {lim}.`, `{name} : sommet à {top} (plateau {d}″ + charge {h}), soit {over} au-dessus de la hauteur limite de {lim}.`);
+K(`{name}: top at {top} (deck {d}″ + cargo {h}), {under} under the {lim} limit.`, `{name}: верх на высоте {top} (дека {d}″ + груз {h}), на {under} ниже лимита {lim}.`, `{name}: parte superior a {top} (plataforma {d}″ + carga {h}), {under} por debajo del límite de {lim}.`, `{name}：顶部高度 {top}（车板 {d}″ + 货物 {h}），比 {lim} 的限高低 {under}。`, `{name}: ऊपरी सिरा {top} पर (डेक {d}″ + कार्गो {h}), {lim} सीमा से {under} कम।`, `{name}: اوپری سرا {top} پر (ڈیک {d}″ + کارگو {h})، {lim} کی حد سے {under} کم۔`, `{name}: Oberkante bei {top} (Deck {d}″ + Ladung {h}), {under} unter dem Limit von {lim}.`, `{name} : sommet à {top} (plateau {d}″ + charge {h}), {under} sous la limite de {lim}.`);
+K(`{name}: top at {top} (deck {d}″ + cargo {h}).`, `{name}: верх на высоте {top} (дека {d}″ + груз {h}).`, `{name}: parte superior a {top} (plataforma {d}″ + carga {h}).`, `{name}：顶部高度 {top}（车板 {d}″ + 货物 {h}）。`, `{name}: ऊपरी सिरा {top} पर (डेक {d}″ + कार्गो {h})।`, `{name}: اوپری سرا {top} پر (ڈیک {d}″ + کارگو {h})۔`, `{name}: Oberkante bei {top} (Deck {d}″ + Ladung {h}).`, `{name} : sommet à {top} (plateau {d}″ + charge {h}).`);
+
+K(`Cargo type`, `Тип груза`, `Tipo de carga`, `货物类型`, `कार्गो का प्रकार`, `کارگو کی قسم`, `Ladungsart`, `Type de chargement`);
+K(`Cargo`, `Груз`, `Carga`, `货物`, `कार्गो`, `کارگو`, `Ladung`, `Chargement`);
+K(`Vehicle`, `Машина`, `Vehículo`, `车辆`, `वाहन`, `گاڑی`, `Fahrzeug`, `Véhicule`);
+K(`Front (steer) axle weight`, `Вес на передней (steer) оси`, `Peso del eje delantero (steer)`, `前（转向）轴重量`, `अगले (स्टीयर) एक्सल का वज़न`, `اگلے (اسٹیئر) ایکسل کا وزن`, `Gewicht Vorderachse (Steer)`, `Poids de l’essieu avant (steer)`);
+K(`Rear axle weight`, `Вес на задней оси`, `Peso del eje trasero`, `后轴重量`, `पिछले एक्सल का वज़न`, `پچھلے ایکسل کا وزن`, `Gewicht Hinterachse`, `Poids de l’essieu arrière`);
+K(`Wheelbase`, `Колёсная база`, `Distancia entre ejes`, `轴距`, `व्हीलबेस`, `وہیل بیس`, `Radstand`, `Empattement`);
+K(`Front overhang`, `Передний свес`, `Voladizo delantero`, `前悬`, `आगे का ओवरहैंग`, `اگلا اوور ہینگ`, `Vorderer Überhang`, `Porte-à-faux avant`);
+K(`Loaded facing the tail`, `Загружена задом к хвосту`, `Cargado mirando hacia la cola`, `车尾朝向挂车前部装载（车头朝后）`, `पूँछ की ओर मुँह करके लदा`, `دم کی طرف رخ کر کے لوڈ`, `Mit der Front zum Heck geladen`, `Chargé face à l’arrière`);
+K(`Where to find the axle weights: the vehicle’s certification sticker is usually on the driver’s door jamb (B-pillar), sometimes on the door edge or inside the glove box. It lists GVWR and the front and rear axle ratings (GAWR). These are maximum ratings, not actual weights. For real axle weights use the manufacturer’s specifications or a scale; if you only know the curb weight, a front-engine car usually carries about 55–60% on the front axle. The length is the overall length of the vehicle. The weight acts at the vehicle’s center of gravity, which is found from the two axle weights and the wheelbase.`,
+  `Где найти веса на осях: наклейка с данными автомобиля (certification label) обычно находится на стойке водительской двери (B-стойка), иногда на торце двери или в бардачке. На ней указаны GVWR и рейтинги передней и задней осей (GAWR). Это максимальные значения, а не фактический вес. Реальные веса по осям берите из характеристик производителя или с весов; если известен только снаряжённый вес (curb weight), у переднемоторной машины на переднюю ось обычно приходится около 55–60%. Длина — полная длина машины. Вес действует в центре тяжести машины, он находится по двум весам на осях и колёсной базе.`,
+  `Dónde encontrar los pesos por eje: la etiqueta de certificación del vehículo suele estar en el marco de la puerta del conductor (pilar B), a veces en el canto de la puerta o en la guantera. Indica el GVWR y las capacidades de los ejes delantero y trasero (GAWR). Son valores máximos, no pesos reales. Para los pesos reales use las especificaciones del fabricante o una báscula; si solo conoce el peso en vacío, un coche con motor delantero suele cargar un 55–60 % en el eje delantero. La longitud es la longitud total del vehículo. El peso actúa en el centro de gravedad del vehículo, que se obtiene de los dos pesos por eje y la distancia entre ejes.`,
+  `轴重在哪里查：车辆认证标签通常贴在驾驶员侧车门门框（B柱），有时在车门边缘或手套箱内，上面标有 GVWR 以及前、后轴额定值 (GAWR)。这些是最大额定值，不是实际重量。实际轴重请参考厂家规格或过磅；若只知道整备质量，前置发动机的轿车前轴通常约占 55–60%。长度指车辆总长。重量作用于车辆重心，重心由两个轴重和轴距算出。`,
+  `एक्सल वज़न कहाँ मिलेगा: वाहन का सर्टिफ़िकेशन स्टिकर आमतौर पर ड्राइवर की तरफ़ के दरवाज़े के खंभे (B-पिलर) पर होता है, कभी-कभी दरवाज़े के किनारे या ग्लव बॉक्स में। उस पर GVWR और आगे व पीछे के एक्सल की रेटिंग (GAWR) लिखी होती है। ये अधिकतम रेटिंग हैं, वास्तविक वज़न नहीं। वास्तविक एक्सल वज़न के लिए निर्माता के विनिर्देश या स्केल का उपयोग करें; यदि केवल कर्ब वेट पता है, तो आगे इंजन वाली कार में आमतौर पर लगभग 55–60% वज़न आगे के एक्सल पर होता है। लंबाई वाहन की कुल लंबाई है। वज़न वाहन के गुरुत्व केंद्र पर कार्य करता है, जो दोनों एक्सल वज़न और व्हीलबेस से निकलता है।`,
+  `ایکسل کے وزن کہاں ملیں گے: گاڑی کا سرٹیفکیشن اسٹیکر عموماً ڈرائیور کے دروازے کے ستون (B-پلر) پر ہوتا ہے، کبھی دروازے کے کنارے یا گلوو باکس میں۔ اس پر GVWR اور اگلے و پچھلے ایکسل کی ریٹنگز (GAWR) درج ہوتی ہیں۔ یہ زیادہ سے زیادہ ریٹنگز ہیں، اصل وزن نہیں۔ اصل ایکسل وزن کے لیے بنانے والے کی تفصیلات یا اسکیل استعمال کریں؛ اگر صرف کرب ویٹ معلوم ہو تو آگے انجن والی کار میں عموماً تقریباً 55–60٪ وزن اگلے ایکسل پر ہوتا ہے۔ لمبائی گاڑی کی کل لمبائی ہے۔ وزن گاڑی کے مرکزِ ثقل پر عمل کرتا ہے، جو دونوں ایکسل وزن اور وہیل بیس سے نکلتا ہے۔`,
+  `Wo man die Achslasten findet: Das Zertifizierungsschild des Fahrzeugs befindet sich meist am Türrahmen der Fahrertür (B-Säule), manchmal an der Türkante oder im Handschuhfach. Es nennt das GVWR und die Nennlasten von Vorder- und Hinterachse (GAWR). Das sind Höchstwerte, keine tatsächlichen Gewichte. Echte Achslasten entnehmen Sie den Herstellerangaben oder einer Waage; kennen Sie nur das Leergewicht, trägt ein Pkw mit Frontmotor meist etwa 55–60 % auf der Vorderachse. Die Länge ist die Gesamtlänge des Fahrzeugs. Das Gewicht wirkt im Schwerpunkt des Fahrzeugs, der sich aus den beiden Achslasten und dem Radstand ergibt.`,
+  `Où trouver les poids par essieu : l’étiquette de certification du véhicule se trouve généralement sur le montant de la porte conducteur (pilier B), parfois sur la tranche de la porte ou dans la boîte à gants. Elle indique le GVWR et les capacités des essieux avant et arrière (GAWR). Ce sont des valeurs maximales, pas des poids réels. Pour les poids réels, utilisez les caractéristiques du constructeur ou une balance ; si vous ne connaissez que le poids à vide, une voiture à moteur avant porte en général environ 55–60 % sur l’essieu avant. La longueur est la longueur totale du véhicule. Le poids s’exerce au centre de gravité du véhicule, déduit des deux poids par essieu et de l’empattement.`);
+K(`{name}: vehicle center of gravity is {c} ft from the front bumper ({e} ft from nose).`, `{name}: центр тяжести машины — {c} ft от её переднего бампера ({e} ft от носа).`, `{name}: el centro de gravedad del vehículo está a {c} ft de su parachoques delantero ({e} ft del frente).`, `{name}：车辆重心距其前保险杠 {c} ft（距挂车前端 {e} ft）。`, `{name}: वाहन का गुरुत्व केंद्र उसके अगले बम्पर से {c} ft है (आगे से {e} ft)।`, `{name}: گاڑی کا مرکزِ ثقل اس کے اگلے بمپر سے {c} ft ہے (اگلے سرے سے {e} ft)۔`, `{name}: Der Schwerpunkt des Fahrzeugs liegt {c} ft hinter dessen Stoßstange ({e} ft ab Front).`, `{name} : le centre de gravité du véhicule est à {c} ft de son pare-chocs avant ({e} ft de l’avant).`);
+K(`Hotshot 40′ pickup, non-CDL (≤ 26,000 lb)`, `Hotshot 40′ пикап, без CDL (≤ 26,000 lb)`, `Hotshot 40′ pickup, sin CDL (≤ 26,000 lb)`, `Hotshot 40′ 皮卡，无需 CDL（≤ 26,000 lb）`, `हॉटशॉट 40′ पिकअप, बिना CDL (≤ 26,000 lb)`, `ہاٹ شاٹ 40′ پک اپ، بغیر CDL (≤ 26,000 lb)`, `Hotshot 40′ Pickup, ohne CDL (≤ 26,000 lb)`, `Hotshot 40′ pick-up, sans CDL (≤ 26,000 lb)`);
+K(`Hotshot 40′ pickup, CDL (tandem dual 12K)`, `Hotshot 40′ пикап, CDL (тандем dual 12K)`, `Hotshot 40′ pickup, con CDL (tándem dual 12K)`, `Hotshot 40′ 皮卡，需要 CDL（双轴双胎 12K）`, `हॉटशॉट 40′ पिकअप, CDL के साथ (टैंडम ड्यूल 12K)`, `ہاٹ شاٹ 40′ پک اپ، CDL کے ساتھ (ٹینڈم ڈوئل 12K)`, `Hotshot 40′ Pickup, mit CDL (Tandem-Zwillingsbereifung 12K)`, `Hotshot 40′ pick-up, avec CDL (tandem jumelé 12K)`);
+K(`Pickup with a 40′ gooseneck deck-over (dual 8,000 lb axles, about 7,700 lb empty). A CDL is generally required when the combined GVWR is 26,001 lb or more and the trailer GVWR is over 10,000 lb; this preset limits gross to 26,000 lb. The CDL line is based on rated GVWR, not scale weight. Pickup limits, distances and empty weights are rough estimates: use your truck’s door sticker and a scale.`,
+  `Пикап с 40-футовым gooseneck deck-over трейлером (две оси по 8,000 lb, около 7,700 lb пустой). CDL, как правило, нужен, если суммарный GVWR 26,001 lb или больше и GVWR трейлера выше 10,000 lb; в этом пресете gross ограничен 26,000 lb. Граница CDL считается по рейтингу GVWR, а не по весу на весах. Лимиты пикапа, расстояния и пустые веса — грубые оценки: ориентируйтесь на наклейку на двери и весы.`,
+  `Pickup con remolque gooseneck deck-over de 40′ (ejes duales de 8,000 lb, unas 7,700 lb en vacío). Por lo general se requiere CDL cuando el GVWR combinado es de 26,001 lb o más y el GVWR del remolque supera 10,000 lb; este ajuste limita el bruto a 26,000 lb. El límite del CDL se basa en el GVWR nominal, no en el peso de báscula. Los límites del pickup, las distancias y los pesos en vacío son estimaciones aproximadas: use la etiqueta de la puerta y una báscula.`,
+  `皮卡牵引 40′ 鹅颈式平板挂车（双 8,000 lb 车轴，空车约 7,700 lb）。当组合 GVWR 达到 26,001 lb 或以上且挂车 GVWR 超过 10,000 lb 时，通常需要 CDL；此预设将总重限制为 26,000 lb。CDL 的界线按额定 GVWR 计算，而非过磅重量。皮卡限值、距离和空车重量均为粗略估计：请以车门标签和地磅为准。`,
+  `पिकअप के साथ 40′ गूसनेक डेक-ओवर ट्रेलर (दो 8,000 lb एक्सल, खाली लगभग 7,700 lb)। जब संयुक्त GVWR 26,001 lb या अधिक हो और ट्रेलर का GVWR 10,000 lb से ऊपर हो, तो आमतौर पर CDL ज़रूरी होता है; यह प्रीसेट कुल वज़न 26,000 lb तक सीमित रखता है। CDL की सीमा रेटेड GVWR पर आधारित है, स्केल के वज़न पर नहीं। पिकअप की सीमाएँ, दूरियाँ और खाली वज़न मोटे अनुमान हैं: दरवाज़े के स्टिकर और स्केल का उपयोग करें।`,
+  `پک اپ کے ساتھ 40′ گوزنیک ڈیک اوور ٹریلر (دو 8,000 lb ایکسل، خالی تقریباً 7,700 lb)۔ جب مشترکہ GVWR 26,001 lb یا اس سے زیادہ ہو اور ٹریلر کا GVWR 10,000 lb سے اوپر ہو تو عموماً CDL درکار ہوتا ہے؛ یہ پری سیٹ کل وزن 26,000 lb تک محدود رکھتا ہے۔ CDL کی حد ریٹیڈ GVWR پر مبنی ہے، اسکیل کے وزن پر نہیں۔ پک اپ کی حدیں، فاصلے اور خالی وزن موٹے اندازے ہیں: دروازے کے اسٹیکر اور اسکیل کا استعمال کریں۔`,
+  `Pickup mit 40′ Gooseneck-Deck-over (Doppelachse je 8,000 lb, leer ca. 7,700 lb). Ein CDL ist in der Regel erforderlich, wenn das kombinierte GVWR 26,001 lb oder mehr beträgt und das GVWR des Anhängers über 10,000 lb liegt; diese Voreinstellung begrenzt das Gesamtgewicht auf 26,000 lb. Die CDL-Grenze richtet sich nach dem Nenn-GVWR, nicht nach dem Wiegegewicht. Pickup-Grenzwerte, Abstände und Leergewichte sind grobe Schätzungen: nutzen Sie das Türschild und eine Waage.`,
+  `Pick-up avec remorque gooseneck deck-over de 40′ (deux essieux de 8,000 lb, environ 7,700 lb à vide). Un CDL est généralement requis lorsque le GVWR combiné atteint 26,001 lb ou plus et que le GVWR de la remorque dépasse 10,000 lb ; ce préréglage limite le poids brut à 26,000 lb. La limite du CDL repose sur le GVWR nominal, pas sur le poids à la balance. Les limites du pick-up, les distances et les poids à vide sont des estimations approximatives : utilisez l’étiquette de porte et une balance.`);
+K(`Pickup (one-ton dually or heavier) with a 40′ gooseneck on tandem dual 12,000 lb axles (about 9,500 lb empty, 25,900 lb GVWR). The combined GVWR is over 26,000 lb, so a CDL is generally required. The 40,000 lb gross limit is an estimate: use your truck’s GCWR. All distances and empty weights are rough estimates: use your door sticker, a tape and a scale.`,
+  `Пикап (one-ton dually или тяжелее) с 40-футовым gooseneck на тандеме с двускатными осями по 12,000 lb (около 9,500 lb пустой, GVWR 25,900 lb). Суммарный GVWR больше 26,000 lb, поэтому CDL, как правило, нужен. Лимит gross 40,000 lb — оценка: ориентируйтесь на GCWR вашего тягача. Все расстояния и пустые веса — грубые оценки: берите данные с наклейки на двери, рулетки и весов.`,
+  `Pickup (one-ton dually o más pesado) con gooseneck de 40′ sobre tándem dual de ejes de 12,000 lb (unas 9,500 lb en vacío, GVWR 25,900 lb). El GVWR combinado supera 26,000 lb, por lo que por lo general se requiere CDL. El límite bruto de 40,000 lb es una estimación: use el GCWR de su camión. Todas las distancias y pesos en vacío son estimaciones aproximadas: use la etiqueta de la puerta, una cinta y una báscula.`,
+  `皮卡（一吨双后轮或更重）牵引 40′ 鹅颈挂车，配双轴双胎 12,000 lb 车轴（空车约 9,500 lb，GVWR 25,900 lb）。组合 GVWR 超过 26,000 lb，因此通常需要 CDL。40,000 lb 的总重限值为估计值：请以您卡车的 GCWR 为准。所有距离和空车重量均为粗略估计：请使用车门标签、卷尺和地磅。`,
+  `पिकअप (वन-टन डुअली या भारी) के साथ टैंडम ड्यूल 12,000 lb एक्सल पर 40′ गूसनेक (खाली लगभग 9,500 lb, GVWR 25,900 lb)। संयुक्त GVWR 26,000 lb से अधिक है, इसलिए आमतौर पर CDL ज़रूरी है। 40,000 lb का कुल वज़न सीमा अनुमान है: अपने ट्रक का GCWR देखें। सभी दूरियाँ और खाली वज़न मोटे अनुमान हैं: दरवाज़े का स्टिकर, टेप और स्केल इस्तेमाल करें।`,
+  `پک اپ (ون ٹن ڈولی یا بھاری) کے ساتھ ٹینڈم ڈوئل 12,000 lb ایکسل پر 40′ گوزنیک (خالی تقریباً 9,500 lb، GVWR 25,900 lb)۔ مشترکہ GVWR 26,000 lb سے زیادہ ہے، اس لیے عموماً CDL درکار ہے۔ 40,000 lb کل وزن کی حد اندازہ ہے: اپنے ٹرک کا GCWR دیکھیں۔ تمام فاصلے اور خالی وزن موٹے اندازے ہیں: دروازے کا اسٹیکر، ٹیپ اور اسکیل استعمال کریں۔`,
+  `Pickup (One-Ton-Dually oder schwerer) mit 40′ Gooseneck auf Tandem-Zwillingsachsen mit je 12,000 lb (leer ca. 9,500 lb, GVWR 25,900 lb). Das kombinierte GVWR liegt über 26,000 lb, daher ist in der Regel ein CDL erforderlich. Die Gesamtgewichtsgrenze von 40,000 lb ist eine Schätzung: Nutzen Sie das GCWR Ihres Fahrzeugs. Alle Abstände und Leergewichte sind grobe Schätzungen: Nutzen Sie das Türschild, ein Maßband und eine Waage.`,
+  `Pick-up (one-ton à roues jumelées ou plus lourd) avec gooseneck de 40′ sur tandem à roues jumelées, essieux de 12,000 lb (environ 9,500 lb à vide, GVWR 25,900 lb). Le GVWR combiné dépasse 26,000 lb, un CDL est donc généralement requis. La limite de poids brut de 40,000 lb est une estimation : utilisez le GCWR de votre camion. Toutes les distances et tous les poids à vide sont des estimations approximatives : utilisez l’étiquette de porte, un mètre et une balance.`);
+K(`Units`, `Единицы измерения`, `Unidades`, `计量单位`, `इकाइयाँ`, `اکائیاں`, `Einheiten`, `Unités`);
+K(`US units (lb, ft, in)`, `Американские (lb, ft, in)`, `EE. UU. (lb, ft, in)`, `美制（lb、ft、in）`, `अमेरिकी (lb, ft, in)`, `امریکی (lb, ft, in)`, `US-Einheiten (lb, ft, in)`, `Unités US (lb, ft, in)`);
+K(`Metric (kg, m, cm)`, `Метрические (kg, m, cm)`, `Métricas (kg, m, cm)`, `公制（kg、m、cm）`, `मीट्रिक (kg, m, cm)`, `میٹرک (kg, m, cm)`, `Metrisch (kg, m, cm)`, `Métriques (kg, m, cm)`);
+function t(k, p) {
+  let s = (LANG !== 'en' && DICT[LANG] && DICT[LANG][k]) || k;
+  if (p) s = s.replace(/\{(\w+)\}/g, (m, n) => (p[n] !== undefined ? p[n] : m));
+  return s;
+}
+const LANG_KEY = 'opendeck-lang';
+function detectLang() {
+  try { const s = localStorage.getItem(LANG_KEY); if (s && (s === 'en' || DICT[s])) return s; } catch (e) {}
+  const n = ((navigator.language || 'en') + '').slice(0, 2).toLowerCase();
+  return n === 'en' || DICT[n] ? n : 'en';
+}
+let LANG = detectLang();
+const TXT = new WeakMap();
+function trStatic() {
+  const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  let n;
+  while ((n = w.nextNode())) {
+    const p = n.parentElement;
+    if (!p || p.closest('[data-dyn],script,style,select')) continue;
+    let o = TXT.get(n);
+    if (o === undefined) { o = n.nodeValue.trim(); TXT.set(n, o); }
+    if (!o) continue;
+    const m = n.nodeValue.match(/^(\s*)[\s\S]*?(\s*)$/);
+    n.nodeValue = m[1] + t(o) + m[2];
+  }
+  $$('[aria-label],[placeholder]').forEach(el => {
+    if (el.closest('[data-dyn]') || el.id === 'lang') return;
+    if (!el._o) el._o = { a: el.getAttribute('aria-label'), p: el.getAttribute('placeholder') };
+    if (el._o.a) el.setAttribute('aria-label', t(el._o.a));
+    if (el._o.p) el.setAttribute('placeholder', t(el._o.p));
+  });
+}
+
+const NAMES = { get spread() { return t(state && state.hasSlider === false ? 'Trailer axles' : 'Spread axles'); }, get tight() { return t('Tight axles'); } };
+const keys = () => (state.hasSlider ? ['spread', 'tight'] : ['spread']);
+const PN = () => PRESETS[state.type] || PRESETS.custom;
+const KEY = 'axle-planner-v3';
+const PX = 19, X0 = 40;
+const get = (o, p) => p.split('.').reduce((a, k) => (a == null ? a : a[k]), o);
+const set = (o, p, v) => { const ks = p.split('.'), last = ks.pop(); ks.reduce((a, k) => a[k], o)[last] = v; };
+const clone = o => JSON.parse(JSON.stringify(o));
+const esc = t => String(t).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+const cur = () => state.cargos[state.sel];
+function cleanVeh(v) {
+  if (!v || typeof v !== 'object') return null;
+  const f = +v.front, r = +v.rear, wb = +v.wb, fo = +v.fo;
+  if (!(f >= 0 && r >= 0 && f + r > 0 && wb > 0 && fo >= 0)) return null;
+  return { front: f, rear: r, wb, fo, rev: !!v.rev };
+}
+const defName = g => /^Cargo \d+$/.test(g.name || '');
+const nm = g => (defName(g) || !(g.name && g.name.trim())) ? t('Cargo {n}', { n: g.id }) : g.name.trim();
+const colorOf = g => `var(--c${(g.id - 1) % 6 + 1})`;
+
+function merge(base, extra) {
+  if (extra === null || typeof extra !== 'object') return base;
+  const out = Array.isArray(base) ? base.slice() : Object.assign({}, base);
+  for (const k of Object.keys(base)) {
+    if (k === 'cargos' || !(k in extra)) continue;
+    const b = base[k], e = extra[k];
+    if (b !== null && typeof b === 'object') out[k] = merge(b, e);
+    else if (typeof e === typeof b || (b === null && (typeof e === 'number' || e === null))) out[k] = e;
+  }
+  return out;
+}
+function load() {
+  try {
+    const raw = localStorage.getItem(KEY) || localStorage.getItem('axle-planner-v2');
+    if (raw) {
+      const saved = JSON.parse(raw), st = merge(clone(DEFAULTS), saved);
+      let list = [];
+      if (Array.isArray(saved.cargos)) {
+        list = saved.cargos.filter(g => g && g.W > 0 && g.len > 0 && isFinite(g.x)).slice(0, MAX_CARGOS)
+          .map((g, i) => ({ id: g.id > 0 ? g.id : i + 1, name: typeof g.name === 'string' ? g.name : '', W: +g.W, len: +g.len, h: g.h > 0 ? +g.h : 0, x: +g.x, veh: cleanVeh(g.veh) }));
+      } else if (saved.W > 0) {
+        list = [{ id: 1, name: 'Cargo 1', W: +saved.W, len: saved.cargoLen > 0 ? +saved.cargoLen : 30, h: 0, x: isFinite(saved.cgx) ? +saved.cgx : 28.77 }];
+      }
+      if (list.length) {
+        st.cargos = list;
+        st.nextId = Math.max.apply(null, list.map(g => g.id)) + 1;
+        st.sel = Math.min(Math.max(0, saved.sel | 0), list.length - 1);
+      }
+      if (!st.hasSlider) st.active = 'spread';
+      st.axles = Math.min(5, Math.max(1, Math.round(st.axles) || 2));
+      return st;
+    }
+  } catch (e) {}
+  return clone(DEFAULTS);
+}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+state = load();
+
+/* ---------- Stage 1: parameter panels ---------- */
+function fid(path) { return 'f-' + path.replace(/\./g, '-'); }
+function field(label, path, unit, step, ph) {
+  return `<div class="field"><label for="${fid(path)}">${label}</label><div class="inp"><input id="${fid(path)}" data-path="${path}" type="number" inputmode="decimal" step="${step || 'any'}"${ph ? ` placeholder="${ph}"` : ''}><span class="unit">${unit}</span></div></div>`;
+}
+function buildPanels() {
+$('#units').innerHTML = `<option value="us">${t('US units (lb, ft, in)')}</option><option value="metric">${t('Metric (kg, m, cm)')}</option>`;
+$('#cg-kind').innerHTML = `<option value="cargo">${t('Cargo')}</option><option value="vehicle">${t('Vehicle')}</option>`;
+$('#p-type').innerHTML =
+  `<h3>${t('Trailer type')}</h3>` +
+  `<div class="field"><label for="ttype">${t('Type')}</label><select id="ttype">${Object.keys(PRESETS).map(k => `<option value="${k}">${t(PRESETS[k].label)}</option>`).join('')}</select></div>` +
+  '<p class="note" id="typenote"></p>';
+$('#p-cargo').innerHTML =
+  `<h3>${t('Advanced trailer parameters')}</h3>` +
+  field(t('Trailer length'), 'trailerLen', 'ft', 1) +
+  field(t('Upper deck / gooseneck length'), 'upperLen', 'ft', 0.5) +
+  field(t('Kingpin from nose'), 'kingpin', 'ft', 0.1) +
+  field(t('Number of trailer axles'), 'axles', '', 1) +
+  field(t('Upper deck / gooseneck height'), 'deckH.upper', 'in', 1) +
+  field(t('Lower deck height'), 'deckH.lower', 'in', 1) +
+  field(t('Legal height limit'), 'heightLimit', 'ft', 0.1) +
+  `<label class="chk-field"><span>${t('Sliding axles (spread / tight positions)')}</span><input type="checkbox" id="f-slider"></label>` +
+  '<p class="note" id="lowernote"></p>' +
+  `<p class="note">${t('Cargo weight, length and position are set in Stage 2, where the Add button is.')}</p>`;
+$('#p-limits').innerHTML =
+  `<h3>${t('Limits')}</h3>` +
+  field(t('Steer'), 'limits.steer', 'lb', 100) +
+  field(t('Drive (tandem)'), 'limits.drive', 'lb', 100) +
+  field(t('Trailer axle group'), 'limits.trailer', 'lb', 100) +
+  field(t('Gross'), 'limits.gross', 'lb', 100) +
+  field(t('Kingpin → rear axle'), 'limits.kpra', 'ft', 0.5, t('no check')) +
+  field(t('Minimum margin: drive, trailer, gross'), 'margin', 'lb', 50) +
+  field(t('Minimum margin: steer'), 'marginSteer', 'lb', 50) +
+  `<p class="note">${t('Steer 12,000 is a tire and axle guideline. An empty steer already sits near 11,700, so its margin is set separately and smaller. The KPRA limit depends on the state (about 40 ft in California). An empty field disables the check.')}</p>`;
+
+const AX_ROWS = [
+  ['Steer, empty', 'e.steer', 'lb'], ['Drive, empty', 'e.drive', 'lb'], ['Trailer, empty', 'e.trailer', 'lb'],
+  ['Kingpin → axle center', 'L', 'ft'], ['Between adjacent trailer axles', 'spacing', 'ft']
+];
+let ax = `<h3>${t('Trailer axles and empty weights')}</h3><div class="scroll"><div class="axtab"><div></div><div class="axh" id="axh-s">${t('Spread')}</div><div class="axh tcol" id="axh-t">${t('Tight')}</div>`;
+AX_ROWS.forEach(([lab0, p, u]) => {
+  const lab = t(lab0);
+  ax += `<div class="axl"><span>${lab}</span><span class="unit">${u}</span></div>`;
+  ['spread', 'tight'].forEach(k => {
+    const path = `cfg.${k}.${p}`;
+    ax += `<input id="${fid(path)}" data-path="${path}"${k === 'tight' ? ' class="tcol"' : ''} type="number" inputmode="decimal" step="any" aria-label="${lab}, ${NAMES[k]}">`;
+  });
+});
+ax += `</div></div><p class="note">${t('<b>The kingpin → axle center and axle spacing distances are estimates.</b> Measure with a tape from the kingpin to the midpoint of the trailer axle group (for example, between the outer axles) and enter it here. Empty weights can be set separately for each position.')}</p><p class="note" id="bridgenote"></p>`;
+$('#p-axles').innerHTML = ax;
+
+$('#p-model').innerHTML =
+  `<h3>${t('Tractor and air gauge')}</h3>` +
+  field(t('Share of kingpin load on steer'), 'f', '%', 0.1) +
+  field(UL(t('Gauge: weight at 0 psi')), 'psi.a', 'lb', 100) +
+  field(UL(t('Gauge: lb per 1 psi')), 'psi.b', 'lb', 1) +
+  `<p class="note">${t('A negative share means the fifth wheel sits slightly behind the drive tandem center, so cargo slightly unloads the steer. The gauge line was fitted to three readings (18, 48 and 53 psi) and suits only that tractor.')}</p>`;
+}
+buildPanels();
+
+function renderLowerNote() {
+  const s = state, pn = PN(), cap = x => x.charAt(0).toUpperCase() + x.slice(1), lname = cap(t(pn.lowerName));
+  $('#lowernote').innerHTML = U(s.upperLen > 0
+    ? t('{name}: <b>{len} ft</b>, from {u} to {t} ft from the nose.', { name: lname, len: tkL(Math.max(0, s.trailerLen - s.upperLen), 1), u: tkL(s.upperLen), t: tkL(s.trailerLen) })
+    : t('{name}: <b>{t} ft</b> from the nose.', { name: lname, t: tkL(s.trailerLen) }));
+  $('#typenote').textContent = t(pn.note);
+  $('#ttype').value = PRESETS[s.type] ? s.type : 'custom';
+  $('#f-slider').checked = !!s.hasSlider;
+  $$('.tcol').forEach(el => el.classList.toggle('tcol-off', !s.hasSlider));
+  $('#axh-s').textContent = s.hasSlider ? t('Spread') : t('Fixed');
+  const n = s.axles, bl = k => `${fmt(bridgeLimit(n, s.cfg[k].spacing))} lb`;
+  $('#bridgenote').innerHTML = U(n < 2 ? t('Single trailer axle: 20,000 lb is the usual federal single-axle limit.')
+    : t('Federal bridge formula for {n} trailer axles at this spacing: {list}. Axle ratings and state rules can be lower. Compare with the trailer axle group limit above.',
+      { n, list: keys().map(k => `${s.hasSlider ? t(k) + ' ' : ''}<b>${bl(k)}</b>`).join(', ') }));
+}
+function clampCargos() { state.cargos.forEach(q => { q.x = Math.min(state.trailerLen - q.len / 2, Math.max(q.len / 2, q.x)); }); }
+function applyPreset(id) {
+  const p = PRESETS[id], s = state;
+  if (!p) return;
+  s.type = id;
+  if (p.set) {
+    const d = clone(p.set);
+    ['trailerLen', 'upperLen', 'kingpin', 'axles', 'hasSlider'].forEach(k => { s[k] = d[k]; });
+    Object.assign(s.deckH, d.deckH); Object.assign(s.limits, d.limits);
+    ['spread', 'tight'].forEach(c => {
+      const src = d.cfg[c] || d.cfg.spread;
+      s.cfg[c].L = src.L; s.cfg[c].spacing = src.spacing; Object.assign(s.cfg[c].e, src.e);
+    });
+  }
+  if (!s.hasSlider) s.active = 'spread';
+  clampCargos();
+  save(); syncInputs(true); renderAll();
+}
+
+/* ---------- Stage 2: scene ---------- */
+const ftIn = tkF;
+function cgBounds(g) {
+  g = g || cur();
+  const half = g.len / 2, lo = half, hi = state.trailerLen - half;
+  return hi >= lo ? [lo, hi] : [state.trailerLen / 2, state.trailerLen / 2];
+}
+function dimLine(x1, x2, y, text, endAnchor) {
+  const a = Math.min(x1, x2), b = Math.max(x1, x2), seg = b - a;
+  const anchor = endAnchor ? 'end' : seg < 260 ? 'start' : 'middle', tx = endAnchor ? b : seg < 260 ? a + 4 : (a + b) / 2;
+  return `<line class="dim" x1="${a}" y1="${y}" x2="${b}" y2="${y}"/><line class="dim" x1="${a}" y1="${y - 6}" x2="${a}" y2="${y + 6}"/><line class="dim" x1="${b}" y1="${y - 6}" x2="${b}" y2="${y + 6}"/><text class="dim-txt" x="${tx}" y="${y - 8}" text-anchor="${anchor}">${text}</text>`;
+}
+function wheels(cx, spacing, y, ghost) {
+  let h = '';
+  const n = Math.max(1, state.axles);
+  for (let i = 0; i < n; i++) {
+    const x = cx + (i - (n - 1) / 2) * spacing * PX;
+    h += ghost ? `<circle class="ghost" cx="${x}" cy="${y}" r="17"/>` :
+      `<line class="dim" x1="${x}" y1="190" x2="${x}" y2="${y}" stroke-width="3"/><circle class="tire" cx="${x}" cy="${y}" r="17"/><circle class="hub" cx="${x}" cy="${y}" r="6"/>`;
+  }
+  return h;
+}
+function sceneMarkup(F) {
+  const s = state, T = s.trailerLen, U = Math.min(s.upperLen, T), kp = s.kingpin;
+  const X = ft => X0 + ft * PX;
+  const key = s.active, other = key === 'spread' ? 'tight' : 'spread', pn = PN();
+  const c = s.cfg[key], o = s.cfg[other];
+  const g = cur(), cx = g.x, len = g.len, front = cx - len / 2, rear = cx + len / 2;
+  const W = 2 * X0 + T * PX;
+  let h = '';
+
+  h += `<rect data-jump x="${X(0)}" y="0" width="${T * PX}" height="64" fill="transparent"/>`;
+  const unitFt = isMet() ? MET.L : 1, Tu = T * unitFt;
+  h += `<text class="rl" x="4" y="14">${un('ft')}</text><line class="base" x1="${X(0)}" y1="34" x2="${X(T)}" y2="34"/>`;
+  for (let i = 0; i <= Math.floor(Tu + 1e-9); i++) {
+    const maj = i % 5 === 0, xp = X(i / unitFt);
+    h += `<line class="tk${maj ? ' maj' : ''}" x1="${xp}" y1="34" x2="${xp}" y2="${maj ? 20 : 27}"/>`;
+    if (maj) h += `<text class="rl" x="${xp}" y="14" text-anchor="middle">${i}</text>`;
+  }
+  if (Tu % 1 !== 0 || Tu % 5 !== 0) {
+    h += `<line class="tk maj" x1="${X(T)}" y1="34" x2="${X(T)}" y2="20"/><text class="rl" x="${X(T)}" y="14" text-anchor="middle">${tkL(T, 1, true)}</text>`;
+  }
+
+  [['spread', 42], ['tight', 54]].filter(([k]) => keys().indexOf(k) >= 0).forEach(([k, y]) => {
+    const f = F[k], on = k === key, n = t(s.hasSlider ? k : 'axles');
+    if (f) {
+      h += `<rect class="band" x="${X(f.min)}" y="${y}" width="${Math.max(3, (f.max - f.min) * PX)}" height="8" rx="2" opacity="${on ? 1 : .55}"/>`;
+      const label = `${n} ${tkL(f.min, 1)}–${tkL(f.max, 1)} ft`;
+      if (X(f.max) < W * 0.6) h += `<text class="bandtxt${on ? ' on' : ''}" x="${X(f.max) + 8}" y="${y + 8}">${label}</text>`;
+      else h += `<text class="bandtxt${on ? ' on' : ''}" x="${X(f.min) - 8}" y="${y + 8}" text-anchor="end">${label}</text>`;
+    } else {
+      h += `<text class="bandtxt${on ? ' on' : ''}" x="${X(0) + 4}" y="${y + 8}">${n}: ${t('no allowed position')}</text>`;
+    }
+  });
+
+  if (U > 0) h += `<text class="lbl" x="${X(U / 2)}" y="152" text-anchor="middle">${t(pn.upperName)} ${tkL(U, 1, true)} ft</text>`;
+  h += U > 0 ? `<text class="lbl" x="${X(U) + 12}" y="208">${t(pn.lowerName)} ${tkL(T - U, 1, true)} ft</text>` : `<text class="lbl" x="${X(T * 0.3)}" y="208" text-anchor="middle">${t(pn.lowerName)} ${tkL(T, 1, true)} ft</text>`;
+
+  const rx = Math.max(0, U - 0.5);
+  if (U > 0) h += `<polygon class="frame" points="${X(0)},160 ${X(U)},160 ${X(U)},180 ${X(T)},180 ${X(T)},190 ${X(rx)},190 ${X(rx)},170 ${X(0)},170"/>`;
+  else h += `<rect class="frame" x="${X(0)}" y="180" width="${T * PX}" height="10"/>`;
+
+  const xk = X(kp), xa = X(kp + c.L), xo = X(kp + o.L), xc = X(cx);
+  h += `<rect class="kp" x="${xk - 5}" y="170" width="10" height="12"/><text class="lbl" x="${xk + 8}" y="206">${t('kingpin {n}', { n: tkL(kp, 1, true) })}</text>`;
+  if (s.hasSlider) h += wheels(xo, o.spacing, 222, true);
+  h += `<rect class="frame" x="${xa - c.spacing * (Math.max(1, s.axles) - 1) / 2 * PX - 14}" y="190" width="${c.spacing * (Math.max(1, s.axles) - 1) * PX + 28}" height="8" rx="2"/>`;
+  h += wheels(xa, c.spacing, 222, false);
+  h += `<rect class="diam" x="${xa - 5}" y="217" width="10" height="10" transform="rotate(45 ${xa} 222)"/>`;
+
+  const order = s.cargos.map((_, i) => i).filter(i => i !== s.sel).concat([s.sel]);
+  order.forEach(i => {
+    const q = s.cargos[i], on = i === s.sel, w = q.len * PX, x0 = X(q.x - q.len / 2), xm = X(q.x);
+    h += `<g class="cargo${on ? ' sel' : ''}" data-cargo data-i="${i}" style="--cc:${colorOf(q)}" role="img" aria-label="${esc(nm(q))}, ${fmt(q.W)} lb"><title>${esc(t('{name}: {w} lb, {len} ft, center {c} ft', { name: nm(q), w: fmt(q.W), len: tkL(q.len, 1, true), c: tkL(q.x, 1) }))}</title>` +
+      `<rect class="cargo-box" x="${x0}" y="110" width="${w}" height="70" rx="3"/>`;
+    if (q.veh && w >= 90) {
+      const v = q.veh;
+      h += `<text class="cargo-txt" x="${xm}" y="134">${fmt(q.W)} lb</text><text class="cargo-sub" x="${xm}" y="150">${esc(nm(q))} · ${tkL(q.len, 1, true)} ft</text>`;
+      [[v.fo, v.front], [v.fo + v.wb, v.rear]].forEach(([a, wt]) => {
+        const ax = x0 + (v.rev ? q.len - a : a) * PX;
+        h += `<circle class="tire" cx="${ax}" cy="173" r="6"/><text class="cargo-sub" x="${ax}" y="164" text-anchor="middle" style="font-size:11px">${fmt(wt)}</text>`;
+      });
+    } else if (w >= 130) h += `<text class="cargo-txt" x="${xm}" y="142">${fmt(q.W)} lb</text><text class="cargo-sub" x="${xm}" y="164">${esc(nm(q))} · ${tkL(q.len, 1, true)} ft</text>`;
+    else if (w >= 56) h += `<text class="cargo-txt" x="${xm}" y="150" style="font-size:15px">${fmt(q.W)}</text>`;
+    h += '</g>';
+  });
+  if (s.cargos.length > 1) {
+    const R = calc(key, s), tx = X(R.xcg);
+    h += `<polygon class="tot" points="${tx},173 ${tx + 7},180 ${tx},187 ${tx - 7},180"><title>${t('Combined center of all cargo: {n} ft from nose', { n: tkL(R.xcg, 2) })}</title></polygon>`;
+  }
+
+  h += `<text class="edge" x="${X(front)}" y="103">${tkL(front, 1)}</text><text class="edge" x="${X(rear)}" y="103" text-anchor="end">${tkL(rear, 1)}</text>`;
+  h += `<g style="--cc:${colorOf(g)}"><line class="cg-line" x1="${xc}" y1="64" x2="${xc}" y2="252"/><rect class="flag" x="${xc - 38}" y="68" width="76" height="22" rx="3"/><text class="flag-txt" x="${xc}" y="84">${tkL(cx, 1)} ft</text></g>`;
+
+  h += `<line class="ref" x1="${xk}" y1="182" x2="${xk}" y2="288"/><line class="ref" x1="${xa}" y1="242" x2="${xa}" y2="288"/>`;
+  h += dimLine(xk, xc, 252, t('kingpin → {name} {n} ft', { name: esc(nm(g)), n: tkL(cx - kp, 1) }));
+  h += dimLine(xk, xa, 282, t('kingpin → axle center {n} ft', { n: tkL(c.L, 1) }));
+
+  const Rc = calc(key, s), BW = 116, BY = 304, BH = 44;
+  const wb = (x, label, v, lim, mg) => {
+    const st = status(v, lim, mg);
+    return `<g><rect class="wbox ${st}" x="${x}" y="${BY}" width="${BW}" height="${BH}" rx="5"/><text class="wl" x="${x + 10}" y="${BY + 16}">${label}</text><text class="wv" x="${x + 10}" y="${BY + 36}">${fmt(v)}</text><text class="wl" x="${x + BW - 8}" y="${BY + 36}" text-anchor="end">${un('lb')}</text></g>`;
+  };
+  h += wb(X(0), t('Steer'), Rc.steer, s.limits.steer, s.marginSteer);
+  h += wb(X(0) + BW + 8, t('Drive'), Rc.drive, s.limits.drive, s.margin);
+  h += wb(Math.max(X(0) + 2 * (BW + 8), xa - BW / 2), t('Trailer axles'), Rc.trailer, s.limits.trailer, s.margin);
+  return { markup: h, width: W };
+}
+
+function cell(R, k, key) {
+  const s = state, v = R[k][key], lim = s.limits[key], st = status(v, lim, key === 'steer' ? s.marginSteer : s.margin), m = lim - v;
+  const pct = Math.max(0, Math.min(100, v / lim * 100));
+  const txt = st === 'over' ? t('over {n}', { n: fmt(-m) }) : st === 'tight' ? t('only {n} left', { n: fmt(m) }) : t('{n} spare', { n: fmt(m) });
+  return `<div class="rc ${st}${s.active === k ? ' sel' : ''}"><div class="num">${fmt(v)}</div><div class="track"><i style="width:${pct.toFixed(1)}%"></i></div><div class="pill">${txt}</div></div>`;
+}
+function resultsMarkup() {
+  const s = state, R = { spread: calc('spread'), tight: calc('tight') };
+  const ONE = s.hasSlider ? '' : ' one';
+  let h = `<div class="rrow${ONE}"><div></div>${keys().map(k =>
+    `<button type="button" class="colhead${s.active === k ? ' on' : ''}" data-cfg="${k}" aria-pressed="${s.active === k}"><b>${NAMES[k]}</b><span>L ${tkL(s.cfg[k].L, 1)} ft</span></button>`).join('')}</div>`;
+  [['steer', t('Steer')], ['drive', t('Drive')], ['trailer', t('Trailer')], ['gross', t('Gross')]].forEach(([key, name]) => {
+    h += `<div class="rrow${ONE}"><div class="rname"><b>${name}</b><span>${t('limit {n}', { n: fmt(s.limits[key]) })}</span></div>${keys().map(k => cell(R, k, key)).join('')}</div>`;
+  });
+  const psiLim = (s.limits.drive - s.psi.a) / s.psi.b;
+  h += `<div class="rrow${ONE}"><div class="rname"><b>${isMet() ? 'BAR' : 'PSI'}</b><span>${t('drive at limit ≈ {n}', { n: tkP(psiLim, 0) })}</span></div>${keys().map(k =>
+    `<div class="rc plain${s.active === k ? ' sel' : ''}"><div class="num">≈ ${tkP(R[k].psi, 0)}<small> psi</small></div><div class="pill">${t('expected reading')}</div></div>`).join('')}</div>`;
+  const kl = s.limits.kpra;
+  h += `<div class="rrow${ONE}"><div class="rname"><b>KPRA</b><span>${kl > 0 ? t('limit {n} ft', { n: tkL(kl, 1) }) : t('no limit set')}</span></div>${keys().map(k => {
+    const v = R[k].kpra, st = kl > 0 ? (v > kl ? 'over' : 'ok') : 'plain';
+    const txt = kl > 0 ? (v > kl ? t('{n} ft over', { n: tkL(v - kl, 1) }) : t('within limit')) : t('Kingpin → rear axle');
+    return `<div class="rc ${st}${s.active === k ? ' sel' : ''}"><div class="num">${tkL(v, 1)}<small> ft</small></div><div class="pill">${txt}</div></div>`;
+  }).join('')}</div>`;
+  return h;
+}
+
+function renderChips() {
+  const s = state;
+  $('#chips').innerHTML = U(s.cargos.map((g, i) =>
+    `<button type="button" class="chip${i === s.sel ? ' on' : ''}" data-sel="${i}" style="--cc:${colorOf(g)}" aria-pressed="${i === s.sel}"><i></i><b>${esc(nm(g))}</b><span class="w">${fmt(g.W)} lb</span></button>`).join(''));
+  $('#cg-add').disabled = s.cargos.length >= MAX_CARGOS;
+  $('#cg-del').disabled = s.cargos.length <= 1;
+}
+
+function renderStage2() {
+  const s = state, g = cur(), F = { spread: feasible('spread'), tight: s.hasSlider ? feasible('tight') : null };
+  const sc = sceneMarkup(F), svg = $('#plan');
+  svg.setAttribute('viewBox', `0 0 ${sc.width} 356`);
+  svg.style.minWidth = Math.round(sc.width * 0.7) + 'px';
+  $('#scene').innerHTML = U(sc.markup);
+  $('#results').innerHTML = U(resultsMarkup());
+  renderChips();
+
+  const [lo, hi] = cgBounds(), rng = $('#cgx-range');
+  rng.min = lo; rng.max = hi; rng.value = g.x;
+  $$('input[name="cfg"]').forEach(r => { r.checked = r.value === s.active; });
+  $('#center-zone').disabled = !F[s.active];
+  $('#cfg-ctl').hidden = !s.hasSlider;
+  $('#to-ticket').hidden = s.type !== 'stepdeck';
+
+  const front = g.x - g.len / 2, rear = g.x + g.len / 2, R = calc(s.active);
+  const pn = PN();
+  const sp = x => `<span class="num">${x}</span>`;
+  const part = k => F[k] ? `${NAMES[k].toLowerCase()} ${sp(tkL(F[k].min, 1) + ' – ' + tkL(F[k].max, 1) + ' ft')}` : `${NAMES[k].toLowerCase()} ${sp(t('no allowed position'))}`;
+  let rd = `<p>${t('{name}: center {x} ft from nose ({ftin}), {k} ft from kingpin. Edges: {a} and {b} ft.', { name: esc(nm(g)), x: sp(tkL(g.x, 2)), ftin: ftIn(g.x), k: sp(tkL(g.x - s.kingpin, 2)), a: sp(tkL(front, 1)), b: sp(tkL(rear, 1)) })}</p>`;
+  if (g.veh) rd += `<p>${t('{name}: vehicle center of gravity is {c} ft from the front bumper ({e} ft from nose).', { name: esc(nm(g)), c: sp(tkL(g.veh.fo + g.veh.wb * g.veh.rear / (g.veh.front + g.veh.rear), 2)), e: sp(tkL(g.x + cgOff(g), 2)) })}</p>`;
+  if (s.cargos.length > 1) rd += `<p>${t('Total cargo: {n} pieces, {w} lb, combined center {c} ft from nose ({ftin}).', { n: sp(s.cargos.length), w: sp(fmt(R.Wt)), c: sp(tkL(R.xcg, 2)), ftin: ftIn(R.xcg) })}</p>`;
+  rd += `<p>${t('Center zone for “{name}” with at least {m} lb margin on drive and trailer (steer: {ms} lb), other cargo left as is: {parts}.', { name: esc(nm(g)), m: fmt(s.margin), ms: fmt(s.marginSteer), parts: keys().map(part).join('; ') })}</p>`;
+  s.cargos.forEach(q => {
+    const f = q.x - q.len / 2, r = q.x + q.len / 2, qn = esc(nm(q));
+    if (f < s.upperLen - 1e-6) rd += `<p class="warnline">${t('{name}: front edge ({f} ft) reaches the {upper}. The {lower} starts at {u} ft.', { name: qn, f: tkL(f, 1), upper: t(pn.upperName), lower: t(pn.lowerName), u: tkL(s.upperLen) })}</p>`;
+    if (q.h > 0) {
+      const dIn = (s.upperLen > 0 && f < s.upperLen - 1e-6) ? s.deckH.upper : s.deckH.lower, top = dIn / 12 + q.h;
+      const hp = { name: qn, top: ftIn(top), d: tkI(dIn), h: ftIn(q.h), lim: ftIn(s.heightLimit), over: ftIn(top - s.heightLimit), under: ftIn(s.heightLimit - top) };
+      if (s.heightLimit > 0 && top > s.heightLimit + 1e-6) rd += `<p class="warnline">${t('{name}: top at {top} (deck {d}″ + cargo {h}) is {over} over the {lim} height limit.', hp)}</p>`;
+      else rd += `<p>${t(s.heightLimit > 0 ? '{name}: top at {top} (deck {d}″ + cargo {h}), {under} under the {lim} limit.' : '{name}: top at {top} (deck {d}″ + cargo {h}).', hp)}</p>`;
+    }
+    if (r > s.trailerLen + 1e-6) rd += `<p class="warnline">${t('{name}: rear edge ({r} ft) extends past the trailer tail ({t} ft).', { name: qn, r: tkL(r, 1), t: tkL(s.trailerLen) })}</p>`;
+  });
+  for (let i = 0; i < s.cargos.length; i++) for (let j = i + 1; j < s.cargos.length; j++) {
+    const a = s.cargos[i], b = s.cargos[j];
+    const ov = Math.min(a.x + a.len / 2, b.x + b.len / 2) - Math.max(a.x - a.len / 2, b.x - b.len / 2);
+    if (ov > 0.05) rd += `<p class="warnline">${t('{a} and {b} overlap by {n} ft.', { a: esc(nm(a)), b: esc(nm(b)), n: tkL(ov, 1) })}</p>`;
+  }
+  if (R.share > 1) rd += `<p class="warnline">${t('Combined cargo center is behind the axle center: the kingpin unloads and trailer load exceeds the cargo weight.')}</p>`;
+  if (s.limits.gross - R.gross < 0) rd += `<p class="warnline">${t('Gross is over the limit. Moving the cargo will not fix it; weight must come off.')}</p>`;
+  $('#readout').innerHTML = U(rd);
+}
+
+function applyUnitLabels() {
+  $$('.unit').forEach(el => {
+    if (!el.dataset.u) el.dataset.u = el.textContent.trim();
+    el.textContent = un(el.dataset.u);
+  });
+  $('#units').value = UNITS;
+}
+function syncInputs(force) {
+  applyUnitLabels();
+  $$('[data-path]').forEach(el => {
+    if (!force && el === document.activeElement) return;
+    const v = get(state, el.dataset.path);
+    el.value = v == null ? '' : dispStr(inputKind(el), v);
+  });
+  $('#ttype').value = PRESETS[state.type] ? state.type : 'custom';
+  $('#f-slider').checked = !!state.hasSlider;
+  const g = cur();
+  $('#cg-kind').value = g.veh ? 'vehicle' : 'cargo';
+  $('#veh-ctl').hidden = !g.veh; $('#veh-note').hidden = !g.veh;
+  $('#cg-W').readOnly = !!g.veh;
+  $$('[data-vf]').forEach(el => {
+    if (!g.veh) return;
+    if (el.dataset.vf === 'rev') { el.checked = !!g.veh.rev; return; }
+    if (!force && el === document.activeElement) return;
+    el.value = dispStr(inputKind(el), g.veh[el.dataset.vf]);
+  });
+  $$('[data-cf]').forEach(el => {
+    if (!force && el === document.activeElement) return;
+    const v = g[el.dataset.cf];
+    el.value = el.dataset.cf === 'name' ? (defName(g) ? nm(g) : (v || '')) : (el.dataset.cf === 'h' && !(v > 0)) ? '' : dispStr(inputKind(el), v);
+  });
+}
+function renderAll() { renderLowerNote(); renderStage2(); }
+function setCg(x) {
+  const [lo, hi] = cgBounds();
+  cur().x = Math.round(Math.min(hi, Math.max(lo, x)) * 100) / 100;
+  save(); renderStage2(); syncInputs(false);
+}
+function selectCargo(i) {
+  if (i === state.sel || i < 0 || i >= state.cargos.length) return;
+  state.sel = i; save(); syncInputs(true); renderStage2();
+}
+function addCargo() {
+  const s = state;
+  if (s.cargos.length >= MAX_CARGOS) return;
+  const len = 8, W = 5000, lo = s.upperLen, hi = s.trailerLen;
+  const iv = s.cargos.map(q => [q.x - q.len / 2, q.x + q.len / 2]).sort((a, b) => a[0] - b[0]);
+  let best = null, pos = lo;
+  iv.forEach(([a, b]) => {
+    if (a - pos > (best ? best[1] - best[0] : -1)) best = [pos, a];
+    pos = Math.max(pos, b);
+  });
+  if (hi - pos > (best ? best[1] - best[0] : -1)) best = [pos, hi];
+  let x;
+  if (best && best[1] - best[0] > 0) x = (best[0] + best[1]) / 2; else x = (lo + hi) / 2;
+  x = Math.min(hi - len / 2, Math.max(lo + len / 2, x));
+  const g = { id: s.nextId++, name: '', W, len, h: 0, x: Math.round(x * 100) / 100 };
+  g.name = 'Cargo ' + g.id;
+  s.cargos.push(g); s.sel = s.cargos.length - 1;
+  save(); syncInputs(true); renderStage2();
+  const w = $('#cg-W'); if (w) { w.focus(); w.select(); }
+}
+function deleteCargo() {
+  const s = state;
+  if (s.cargos.length <= 1) return;
+  s.cargos.splice(s.sel, 1);
+  s.sel = Math.min(s.sel, s.cargos.length - 1);
+  save(); syncInputs(true); renderStage2();
+}
+
+/* ---------- Events ---------- */
+const POSITIVE = ['axles', 'trailerLen', 'cfg.spread.L', 'cfg.tight.L', 'psi.b', 'limits.steer', 'limits.drive', 'limits.trailer', 'limits.gross'];
+document.addEventListener('input', e => {
+  const el = e.target;
+  if (el.id === 'cgx-range') { setCg(parseFloat(el.value)); return; }
+  if (!el.matches) return;
+  if (el.matches('[data-vf]')) {
+    const g = cur(), f = el.dataset.vf;
+    if (!g.veh) return;
+    if (f === 'rev') { g.veh.rev = el.checked; save(); renderStage2(); return; }
+    const v = fromDisp(inputKind(el), parseFloat(el.value));
+    if (!isFinite(v) || v < 0) return;
+    if (f === 'wb' && !(v > 0)) return;
+    const old = g.veh[f]; g.veh[f] = v;
+    if (!(g.veh.front + g.veh.rear > 0)) { g.veh[f] = old; return; }
+    g.W = g.veh.front + g.veh.rear;
+    save(); renderStage2(); syncInputs(false);
+    return;
+  }
+  if (el.matches('[data-cf]')) {
+    const f = el.dataset.cf, g = cur();
+    if (f === 'name') { g.name = el.value.slice(0, 24); save(); renderStage2(); return; }
+    if (f === 'h' && el.value.trim() === '') { g.h = 0; save(); renderStage2(); return; }
+    const v = fromDisp(inputKind(el), parseFloat(el.value));
+    if (!isFinite(v)) return;
+    if ((f === 'W' || f === 'len') && !(v > 0)) return;
+    if (f === 'h' && v < 0) return;
+    g[f] = v; save(); renderStage2(); syncInputs(false);
+    return;
+  }
+  if (!el.matches('[data-path]')) return;
+  const p = el.dataset.path, raw = el.value.trim();
+  let v = raw === '' ? null : fromDisp(inputKind(el), parseFloat(raw));
+  if (raw !== '' && !isFinite(v)) return;
+  if (v === null && p !== 'limits.kpra') return;
+  if (v !== null && p !== 'f' && v < 0) return;
+  if (POSITIVE.indexOf(p) >= 0 && !(v > 0)) return;
+  if (p === 'axles') v = Math.min(5, Math.max(1, Math.round(v)));
+  set(state, p, v);
+  save(); renderAll(); syncInputs(false);
+});
+document.addEventListener('change', e => {
+  const el = e.target;
+  if (el.id === 'units') {
+    UNITS = el.value === 'metric' ? 'metric' : 'us';
+    try { localStorage.setItem('opendeck-units', UNITS); } catch (e) {}
+    buildPanels(); syncInputs(true); renderAll();
+    return;
+  }
+  if (el.id === 'ttype') { applyPreset(el.value); return; }
+  if (el.id === 'cg-kind') {
+    const g = cur();
+    if (el.value === 'vehicle' && !g.veh) { g.veh = { front: 2100, rear: 1700, wb: 9.4, fo: 3, rev: false }; g.W = 3800; g.len = 15.5; }
+    else if (el.value === 'cargo') g.veh = null;
+    clampCargos(); save(); syncInputs(true); renderStage2();
+    return;
+  }
+  if (el.matches && el.matches('[data-vf]')) { syncInputs(true); return; }
+  if (el.id === 'f-slider') { state.hasSlider = el.checked; if (!state.hasSlider) state.active = 'spread'; state.type = 'custom'; save(); syncInputs(true); renderAll(); return; }
+  if (el.name === 'cfg') { state.active = el.value; save(); renderStage2(); return; }
+  if (!el.matches) return;
+  if (el.matches('[data-cf]')) {
+    if (el.dataset.cf === 'name') { renderStage2(); return; }
+    setCg(cur().x); syncInputs(true); return;
+  }
+  if (el.matches('[data-path]')) {
+    if (el.dataset.path === 'trailerLen') clampCargos();
+    if (el.dataset.path === 'axles' && el.value !== '') { /* synced below */ }
+    syncInputs(true); renderAll();
+  }
+});
+document.addEventListener('click', e => {
+  const b = e.target.closest ? e.target.closest('button') : null;
+  if (!b) return;
+  if (b.dataset.step) { setCg(cur().x + parseFloat(b.dataset.step) * (isMet() ? 1 / MET.L : 1)); return; }
+  if (b.dataset.cfg) { state.active = b.dataset.cfg; save(); renderStage2(); return; }
+  if (b.dataset.sel !== undefined) { selectCargo(parseInt(b.dataset.sel, 10)); return; }
+  if (b.id === 'cg-add') { addCargo(); return; }
+  if (b.id === 'cg-del') { deleteCargo(); return; }
+  if (b.id === 'center-zone') { const f = feasible(state.active); if (f) setCg((f.min + f.max) / 2); return; }
+  if (b.id === 'to-ticket') { setCg(cgFit() - cgOff(cur())); return; }
+  if (b.id === 'reset') { state = clone(DEFAULTS); save(); syncInputs(true); renderAll(); }
+});
+
+const plan = $('#plan');
+let drag = null;
+function svgX(e) {
+  const pt = plan.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
+  return pt.matrixTransform(plan.getScreenCTM().inverse()).x;
+}
+plan.addEventListener('pointerdown', e => {
+  const cargo = e.target.closest('[data-cargo]'), jump = e.target.closest('[data-jump]');
+  if (!cargo && !jump) return;
+  e.preventDefault();
+  try { plan.setPointerCapture(e.pointerId); } catch (err) {}
+  if (cargo) selectCargo(parseInt(cargo.dataset.i, 10));
+  const ft = (svgX(e) - X0) / PX;
+  drag = { dx: cargo ? ft - cur().x : 0 };
+  plan.classList.add('dragging');
+  if (jump) setCg(Math.round(ft * 10) / 10);
+});
+plan.addEventListener('pointermove', e => {
+  if (!drag) return;
+  const x = (svgX(e) - X0) / PX - drag.dx;
+  setCg(e.shiftKey ? x : Math.round(x * 10) / 10);
+});
+['pointerup', 'pointercancel'].forEach(t => plan.addEventListener(t, () => { drag = null; plan.classList.remove('dragging'); }));
+plan.addEventListener('touchstart', e => { if (e.target.closest('[data-cargo],[data-jump]')) e.preventDefault(); }, { passive: false });
+plan.addEventListener('touchmove', e => { if (drag) e.preventDefault(); }, { passive: false });
+
+const langSel = $('#lang');
+langSel.innerHTML = ['en'].concat(LANGS).map(l => `<option value="${l}">${LANG_NAMES[l]}</option>`).join('');
+function setLang(l) {
+  LANG = l;
+  try { localStorage.setItem(LANG_KEY, l); } catch (e) {}
+  document.documentElement.lang = l === 'zh' ? 'zh-Hans' : l;
+  document.documentElement.dir = l === 'ur' ? 'rtl' : 'ltr';
+  langSel.value = l;
+  trStatic(); buildPanels(); syncInputs(true); renderAll();
+}
+langSel.addEventListener('change', () => setLang(langSel.value));
+syncInputs(true);
+renderAll();
+setLang(LANG);
+})();
+
+(function () {
+  const w = document.getElementById('tab-w'), p = document.getElementById('tab-p');
+  const s1 = document.querySelector('.stage[aria-labelledby="s1"]'), s2 = document.querySelector('.stage[aria-labelledby="s2"]');
+  function show(weigh) {
+    s2.hidden = !weigh; s1.hidden = weigh;
+    w.setAttribute('aria-selected', String(weigh)); p.setAttribute('aria-selected', String(!weigh));
+    try { localStorage.setItem('opendeck-tab', weigh ? 'w' : 'p'); } catch (e) {}
+    window.scrollTo(0, 0);
+  }
+  w.addEventListener('click', () => show(true));
+  p.addEventListener('click', () => show(false));
+  show(true);
+})();
+document.getElementById('dlg-ok').addEventListener('click', () => { document.getElementById('dlg-wrap').hidden = true; });
+</script>
+</body>
+</html>

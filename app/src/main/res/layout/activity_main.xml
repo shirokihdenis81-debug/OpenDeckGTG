@@ -1,0 +1,254 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- OSL Map: top bar with Navigation / Permit tabs.
+     Navigation = map column (now card, map, "then" card) + maneuver list column with Next.
+     The split is side by side on tablets and stacked on phones (set in MainActivity). -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:background="#F4F5F2">
+
+  <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+
+    <!-- ================= OPENDECK (weights) ================= -->
+    <WebView android:id="@+id/deckWeb" android:layout_width="match_parent" android:layout_height="match_parent" />
+
+    <!-- ================= OSL MAP ================= -->
+  <LinearLayout android:id="@+id/oslRoot" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:background="#F4F5F2" android:visibility="gone">
+
+    <!-- top bar -->
+    <LinearLayout android:layout_width="match_parent" android:layout_height="56dp"
+        android:background="#24272B" android:gravity="center_vertical" android:orientation="horizontal"
+        android:paddingStart="12dp" android:paddingEnd="12dp">
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="OSL Map" android:textColor="#FFFFFF" android:textSize="20sp" android:textStyle="bold"
+            android:layout_marginEnd="16dp" />
+        <Button android:id="@+id/tabNav" android:layout_width="wrap_content" android:layout_height="40dp"
+            android:text="Navigation" android:textAllCaps="false" android:textSize="15sp"
+            android:paddingStart="16dp" android:paddingEnd="16dp" android:layout_marginEnd="6dp" />
+        <Button android:id="@+id/tabPermit" android:layout_width="wrap_content" android:layout_height="40dp"
+            android:text="Permit" android:textAllCaps="false" android:textSize="15sp"
+            android:paddingStart="16dp" android:paddingEnd="16dp" />
+        <TextView android:id="@+id/title" android:layout_width="0dp" android:layout_height="wrap_content"
+            android:layout_weight="1" android:gravity="end" android:textColor="#C9CDD2" android:textSize="14sp"
+            android:maxLines="1" android:ellipsize="end" android:text="No permit loaded" />
+    </LinearLayout>
+    <View android:layout_width="match_parent" android:layout_height="4dp" android:background="#FFCC00" />
+
+    <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+
+        <!-- ================= NAVIGATION ================= -->
+        <LinearLayout android:id="@+id/split" android:layout_width="match_parent" android:layout_height="match_parent"
+            android:orientation="horizontal" android:padding="8dp">
+
+            <!-- map column -->
+            <LinearLayout android:id="@+id/mapCol" android:layout_width="0dp" android:layout_height="match_parent"
+                android:layout_weight="62" android:orientation="vertical">
+
+                <!-- now: next maneuver -->
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:background="@drawable/card" android:orientation="horizontal" android:padding="12dp"
+                    android:gravity="center_vertical">
+                    <com.sotfar.oslmap.TurnIconView android:id="@+id/nowIcon" android:layout_width="72dp" android:layout_height="72dp"
+                        android:layout_marginEnd="14dp" />
+                    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                        android:orientation="vertical">
+                        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                            android:orientation="horizontal" android:gravity="center_vertical">
+                            <TextView android:id="@+id/big" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                                android:text="—" android:textColor="#16181B" android:textSize="40sp" android:textStyle="bold"
+                                android:layout_marginEnd="12dp" />
+                            <TextView android:id="@+id/nowRoad" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                                android:background="@drawable/btn_blue" android:paddingStart="8dp" android:paddingEnd="8dp"
+                                android:paddingTop="2dp" android:paddingBottom="2dp" android:textColor="#FFFFFF"
+                                android:textSize="16sp" android:textStyle="bold" android:visibility="gone" />
+                        </LinearLayout>
+                        <TextView android:id="@+id/next" android:layout_width="match_parent" android:layout_height="wrap_content"
+                            android:text="Open the Permit tab to load a permit" android:textColor="#16181B" android:textSize="20sp"
+                            android:textStyle="bold" />
+                        <TextView android:id="@+id/info" android:layout_width="match_parent" android:layout_height="wrap_content"
+                            android:textColor="#5B6168" android:textSize="14sp" />
+                        <TextView android:id="@+id/said" android:layout_width="match_parent" android:layout_height="wrap_content"
+                            android:textColor="#B07D00" android:textSize="13sp" android:visibility="gone" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- map -->
+                <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+                    android:layout_marginTop="8dp" android:layout_marginBottom="8dp">
+                    <com.sotfar.oslmap.RouteMapView android:id="@+id/map"
+                        android:layout_width="match_parent" android:layout_height="match_parent" />
+                    <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:layout_gravity="top|end" android:layout_margin="8dp" android:orientation="vertical">
+                        <Button android:id="@+id/zin" android:layout_width="48dp" android:layout_height="48dp" android:text="+"
+                            android:textSize="22sp" android:textColor="#FFFFFF" android:background="@drawable/btn_dark" android:padding="0dp" />
+                        <Button android:id="@+id/zout" android:layout_width="48dp" android:layout_height="48dp" android:text="−"
+                            android:textSize="22sp" android:textColor="#FFFFFF" android:background="@drawable/btn_dark"
+                            android:layout_marginTop="6dp" android:padding="0dp" />
+                        <Button android:id="@+id/zfit" android:layout_width="48dp" android:layout_height="48dp" android:text="Fit"
+                            android:textAllCaps="false" android:textSize="13sp" android:textColor="#FFFFFF" android:background="@drawable/btn_dark"
+                            android:layout_marginTop="6dp" android:padding="0dp" />
+                        <Button android:id="@+id/zme" android:layout_width="48dp" android:layout_height="48dp" android:text="◎"
+                            android:textSize="20sp" android:textColor="#111111" android:background="@drawable/btn_yellow"
+                            android:layout_marginTop="6dp" android:padding="0dp" />
+                    </LinearLayout>
+                </FrameLayout>
+
+                <!-- then: the maneuver after the next one -->
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:background="@drawable/card" android:orientation="horizontal" android:padding="10dp"
+                    android:gravity="center_vertical">
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:text="THEN" android:textColor="#5B6168" android:textSize="13sp" android:textStyle="bold"
+                        android:layout_marginEnd="10dp" />
+                    <com.sotfar.oslmap.TurnIconView android:id="@+id/thenIcon" android:layout_width="40dp" android:layout_height="40dp"
+                        android:layout_marginEnd="10dp" />
+                    <TextView android:id="@+id/thenText" android:layout_width="0dp" android:layout_height="wrap_content"
+                        android:layout_weight="1" android:textColor="#16181B" android:textSize="16sp" android:text="—" />
+                    <TextView android:id="@+id/thenDist" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:textColor="#5B6168" android:textSize="15sp" android:textStyle="bold" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- maneuver list column -->
+            <LinearLayout android:id="@+id/listCol" android:layout_width="0dp" android:layout_height="match_parent"
+                android:layout_weight="38" android:orientation="vertical" android:layout_marginStart="8dp"
+                android:background="@drawable/card" android:padding="10dp">
+
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+                    <Button android:id="@+id/prevBtn" android:layout_width="0dp" android:layout_weight="1" android:layout_height="56dp"
+                        android:text="◀  Prev" android:textAllCaps="false" android:textSize="18sp" android:textStyle="bold"
+                        android:textColor="#24272B" android:background="@drawable/card" android:layout_marginEnd="6dp" />
+                    <Button android:id="@+id/nextBtn" android:layout_width="0dp" android:layout_weight="1" android:layout_height="56dp"
+                        android:text="Next  ▶" android:textAllCaps="false" android:textSize="18sp" android:textStyle="bold"
+                        android:textColor="#FFFFFF" android:background="@drawable/btn_dark" />
+                </LinearLayout>
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="horizontal" android:visibility="gone">
+                    <Button android:id="@+id/gps" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+                    <Button android:id="@+id/stop" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+                    <Button android:id="@+id/sim" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+                    <SeekBar android:id="@+id/seek" android:layout_width="100dp" android:layout_height="wrap_content"
+                        android:max="10" android:progress="8" />
+                    <TextView android:id="@+id/mph" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+                </LinearLayout>
+
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:text="Maneuvers" android:textColor="#16181B" android:textSize="17sp" android:textStyle="bold"
+                    android:layout_marginTop="10dp" android:layout_marginBottom="4dp" />
+                <ListView android:id="@+id/list" android:layout_width="match_parent" android:layout_height="0dp"
+                    android:layout_weight="1" android:divider="#D9DCD6" android:dividerHeight="1dp" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- ================= PERMIT ================= -->
+        <ScrollView android:id="@+id/permitPane" android:layout_width="match_parent" android:layout_height="match_parent"
+            android:visibility="gone">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:orientation="vertical" android:padding="16dp">
+
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:background="@drawable/card" android:orientation="vertical" android:padding="14dp">
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:text="Load a permit" android:textColor="#16181B" android:textSize="18sp" android:textStyle="bold" />
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:orientation="horizontal" android:layout_marginTop="8dp">
+                        <Button android:id="@+id/openFile" android:layout_width="0dp" android:layout_weight="1" android:layout_height="52dp"
+                            android:text="Open .osl file" android:textAllCaps="false" android:textColor="#111111"
+                            android:background="@drawable/btn_yellow" android:layout_marginEnd="6dp" />
+                        <Button android:id="@+id/planner" android:layout_width="0dp" android:layout_weight="1" android:layout_height="52dp"
+                            android:text="Open web planner" android:textAllCaps="false" android:textColor="#FFFFFF"
+                            android:background="@drawable/btn_dark" android:layout_marginEnd="6dp" />
+                        <Button android:id="@+id/snap" android:layout_width="0dp" android:layout_weight="1" android:layout_height="52dp"
+                            android:text="Snap to roads" android:textAllCaps="false" android:textColor="#FFFFFF"
+                            android:background="@drawable/btn_blue" />
+                    </LinearLayout>
+                    <TextView android:id="@+id/snapStatus" android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp" android:textColor="#5B6168" android:textSize="14sp" />
+                    <TextView android:id="@+id/pWarn" android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp" android:textColor="#B07D00" android:textSize="14sp" android:visibility="gone" />
+                </LinearLayout>
+
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:background="@drawable/card" android:orientation="vertical" android:padding="14dp"
+                    android:layout_marginTop="12dp">
+                    <TextView android:id="@+id/pTitle" android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:text="No permit loaded" android:textColor="#16181B" android:textSize="24sp" android:textStyle="bold" />
+                    <TextView android:id="@+id/pMeta" android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp" android:textColor="#16181B" android:textSize="16sp" android:lineSpacingExtra="6dp" />
+                </LinearLayout>
+
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:background="@drawable/card" android:orientation="vertical" android:padding="14dp"
+                    android:layout_marginTop="12dp">
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:orientation="horizontal" android:gravity="center_vertical">
+                        <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+                            android:text="Rules &amp; restrictions" android:textColor="#16181B" android:textSize="18sp" android:textStyle="bold" />
+                        <Button android:id="@+id/readRules" android:layout_width="wrap_content" android:layout_height="48dp"
+                            android:text="🔊 Read aloud" android:textAllCaps="false" android:textColor="#FFFFFF"
+                            android:background="@drawable/btn_blue" android:paddingStart="14dp" android:paddingEnd="14dp"
+                            android:layout_marginEnd="6dp" />
+                        <Button android:id="@+id/stopRead" android:layout_width="wrap_content" android:layout_height="48dp"
+                            android:text="Stop" android:textAllCaps="false" android:textColor="#FFFFFF"
+                            android:background="@drawable/btn_dark" android:paddingStart="14dp" android:paddingEnd="14dp" />
+                    </LinearLayout>
+                    <TextView android:id="@+id/pRules" android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp" android:textColor="#16181B" android:textSize="16sp" android:lineSpacingExtra="6dp"
+                        android:text="Rules appear here after you load a permit file from the planner." />
+                </LinearLayout>
+
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:background="@drawable/card" android:orientation="vertical" android:padding="14dp"
+                    android:layout_marginTop="12dp">
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:text="Run in the background" android:textColor="#16181B" android:textSize="18sp" android:textStyle="bold" />
+                    <TextView android:id="@+id/always" android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp" android:textColor="#5B6168" android:textSize="14sp" />
+                    <Button android:id="@+id/alwaysBtn" android:layout_width="wrap_content" android:layout_height="48dp"
+                        android:layout_marginTop="6dp" android:text="Allow to run always" android:textAllCaps="false"
+                        android:textColor="#FFFFFF" android:background="@drawable/btn_dark" android:paddingStart="16dp" android:paddingEnd="16dp" />
+                </LinearLayout>
+
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:background="@drawable/card" android:orientation="vertical" android:padding="14dp"
+                    android:layout_marginTop="12dp">
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:text="Advanced: route JSON (filled automatically)" android:textColor="#5B6168" android:textSize="14sp" />
+                    <EditText android:id="@+id/json" android:layout_width="match_parent" android:layout_height="100dp"
+                        android:gravity="top" android:textColor="#16181B" android:textSize="12sp"
+                        android:background="#F4F5F2" android:padding="8dp" android:inputType="textMultiLine" />
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp" android:orientation="horizontal">
+                        <Button android:id="@+id/paste" android:layout_width="0dp" android:layout_weight="1"
+                            android:layout_height="44dp" android:text="Paste" android:textAllCaps="false" android:textColor="#FFFFFF"
+                            android:background="@drawable/btn_dark" android:layout_marginEnd="6dp" />
+                        <Button android:id="@+id/load" android:layout_width="0dp" android:layout_weight="1"
+                            android:layout_height="44dp" android:text="Load" android:textAllCaps="false" android:textColor="#FFFFFF"
+                            android:background="@drawable/btn_dark" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp" android:textColor="#5B6168" android:textSize="12sp"
+                    android:text="Prototype. Maneuver points come from the permit and the road map — always follow your permit and road signs." />
+            </LinearLayout>
+        </ScrollView>
+    </FrameLayout>
+  </LinearLayout>
+  </FrameLayout>
+
+    <!-- bottom bar: OpenDeck | OSL Map -->
+    <View android:layout_width="match_parent" android:layout_height="1dp" android:background="#C2CAD0" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="60dp" android:orientation="horizontal"
+        android:background="#F7F8F9">
+        <Button android:id="@+id/secDeck" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"
+            android:text="OpenDeck" android:textAllCaps="false" android:textSize="16sp" android:textStyle="bold"
+            android:background="@android:color/transparent" />
+        <Button android:id="@+id/secOsl" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"
+            android:text="OSL Map" android:textAllCaps="false" android:textSize="16sp" android:textStyle="bold"
+            android:background="@android:color/transparent" />
+        <Button android:id="@+id/update" android:layout_width="wrap_content" android:layout_height="match_parent"
+            android:text="⟳ Update" android:textAllCaps="false" android:textSize="14sp" android:textColor="#55636E"
+            android:paddingStart="14dp" android:paddingEnd="14dp" android:background="@android:color/transparent" />
+    </LinearLayout>
+</LinearLayout>
