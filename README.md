@@ -16,10 +16,16 @@ Every APK must be signed with the same key, or Android refuses to install it ove
 
 ## Updates
 
-The **⟳ Update** button (and a quiet check once a day) reads the latest GitHub Release of this repository. To ship a version:
+The **⟳ Update** button (and a quiet check once a day) reads `update/latest.json` on the `main` branch:
+
+```json
+{"version": "1.0.2", "notes": "What changed", "apk": "update/OpenDeckGTG-1.0.2.apk"}
+```
+
+To ship a version:
 
 1. Raise `versionCode` and `versionName` in `app/build.gradle.kts`.
 2. Build the APK with the same signing key.
-3. Create a release tagged `v<versionName>` (for example `v1.0.2`) and attach the `.apk`.
+3. Put it in `update/` (remove the older APK there), point `update/latest.json` at it, commit and push to `main`.
 
-The app compares the tag with its own version, downloads the APK and opens the Android installer.
+The app compares `version` with its own, downloads the APK and opens the Android installer.

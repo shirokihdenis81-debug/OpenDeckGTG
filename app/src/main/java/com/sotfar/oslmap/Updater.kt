@@ -15,13 +15,14 @@ import java.net.HttpURLConnection
 import java.net.URL
 
 /**
- * "Update app": looks at the latest GitHub Release of the app's repository,
- * and if its version is newer, downloads the .apk attached to it and opens the Android installer.
- * Releases are tagged like v1.0.1; the APK must be signed with the same key as the installed app.
+ * "Update app": reads update/latest.json in the app's GitHub repository (main branch),
+ * and if its version is newer, downloads the .apk it names and opens the Android installer.
+ * latest.json: {"version":"1.0.2","notes":"…","apk":"update/OpenDeckGTG-1.0.2.apk"}
+ * The APK must be signed with the same key as the installed app.
  */
 object Updater {
-    const val REPO = "shirokihdenis81-debug/OpenDeckGTG"
-    private const val API = "https://api.github.com/repos/$REPO/releases/latest"
+    const val REPO = "shirokihdenis81-debug/opendeckgtg"
+    private const val RAW = "https://raw.githubusercontent.com/$REPO/main/"
 
     data class Release(val version: String, val notes: String, val apkUrl: String)
 
@@ -50,23 +51,21 @@ object Updater {
     }
 
     private fun latest(): Release? {
-        val c = (URL(API).openConnection() as HttpURLConnection).apply {
+        // the time parameter skips caches between GitHub and the tablet
+        val c = (URL(RAW + "update/latest.json?t=" + System.currentTimeMillis()).openConnection() as HttpURLConnection).apply {
             connectTimeout = 15000; readTimeout = 15000
-            setRequestProperty("Accept", "application/vnd.github+json")
+            useCaches = false
+            setRequestProperty("Cache-Control", "no-cache")
             setRequestProperty("User-Agent", "OpenDeckGTG-app")
         }
         try {
             if (c.responseCode == 404) return null
             if (c.responseCode != 200) throw RuntimeException("GitHub answered ${c.responseCode}")
             val j = JSONObject(c.inputStream.bufferedReader().readText())
-            val assets = j.optJSONArray("assets")
-            var url = ""
-            if (assets != null) for (i in 0 until assets.length()) {
-                val o = assets.getJSONObject(i)
-                if (o.optString("name").endsWith(".apk", ignoreCase = true)) { url = o.optString("browser_download_url"); break }
-            }
-            if (url.isBlank()) return null
-            return Release(j.optString("tag_name").removePrefix("v"), j.optString("body"), url)
+            val apk = j.optString("apk")
+            if (apk.isBlank()) return null
+            val url = if (apk.startsWith("http")) apk else RAW + apk
+            return Release(j.optString("version").removePrefix("v"), j.optString("notes"), url)
         } finally { c.disconnect() }
     }
 
