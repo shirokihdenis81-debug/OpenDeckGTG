@@ -1,0 +1,19 @@
+{
+  "name": "osl-telegram-bot",
+  "version": "1.0.0",
+  "description": "Telegram bot: permit PDF -> .osl route file + Google Maps link",
+  "main": "src/bot.js",
+  "type": "module",
+  "scripts": {
+    "start": "node src/bot.js",
+    "try": "node src/cli.js",
+    "build:win": "bun build --compile --target=bun-windows-x64 --external canvas --external path2d-polyfill src/bot.js --outfile dist/OSL-Bot.exe",
+    "build:mac": "bun build --compile --target=bun-darwin-arm64 --external canvas --external path2d-polyfill src/bot.js --outfile dist/OSL-Bot-mac"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.23.0",
+    "pdfjs-dist": "3.11.174"
+  },
+  "private": true,
+  "license": "MIT"
+}
