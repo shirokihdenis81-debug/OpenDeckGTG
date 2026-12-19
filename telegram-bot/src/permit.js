@@ -32,7 +32,7 @@ export async function processPermit(buf, { mapsDir, apiKey, log = () => {} }) {
   const text = await readPdf(buf);
   const p = parsePermit(text);
   const notes = [];
-  if (!p.state_code) throw new UserError('Не понял, из какого штата этот пермит. Сейчас бот знает пермиты AR, CA, CT, GA, IA, IL, IN, MA, MI, MO, NC, NE, NH, NV, OH, PA, SC, TX, UT, WI, WV, WY.');
+  if (!p.state_code) throw new UserError('Не понял, из какого штата этот пермит. Сейчас бот знает пермиты AR, CA, CT, GA, IA, IL, IN, MA, MI, MO, NC, NE, NH, NV, OH, OR, PA, SC, TX, UT, WI, WV, WY.');
   const code = p.state_code;
   const tr = await tracerFor(code, mapsDir);
   let steps = p.steps.map(s => ({ ...s })), mode = p.mode, rules = [], source = 'table';

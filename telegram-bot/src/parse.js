@@ -47,7 +47,7 @@ export const PARSE_STATES = [
  ['CA','California',/STATE OF CALIFORNIA\W+DEPARTMENT OF TRANSPORTATION/i],['IA','Iowa',/iowadot\.gov|Iowa Department of Transportation/i],
  ['MI','Michigan',/Lansing, Michigan|Michigan Department of Transportation/i],['NE','Nebraska',/State of Nebraska Department of Transportation/i],
  ['NV','Nevada',/^\s*Nevada\b[\s\S]{0,80}Department of Transportation/im],['UT','Utah',/UTAH DEPARTMENT OF TRANSPORTATION/i],
- ['WY','Wyoming',/State of Wyoming/i]];
+ ['WY','Wyoming',/State of Wyoming/i],['OR','Oregon',/oregonorion\.com|Oregon Department of Transportation/i]];
 
 const P_VAL = String.raw`(\d{1,3}\s*(?:'|ft)\s*(?:\d{1,2}(?:\.\d+)?\s*(?:"|''|in)?)?|\d{1,3}-\d\d|LEGAL)`;
 const P_DATE = String.raw`(\d{1,2}\/\d{1,2}\/\d{4})`;
@@ -133,6 +133,9 @@ export function parsePermit(t) {
    r.weight=num(/Gross (?:Vehicle )?Weight:\s*([\d,]{4,})/i)||'';break}
   case 'WY':{const i=L.findIndex(l=>/Permit Number:\s*$/.test(l));r.permit_no=i>0?((L[i-1].match(/(\d{9,})/)||[])[1]||''):(g(/Permit Number:\s*(\d+)/)||[''])[0];
    two('Effective Date','Expiration Date');r.weight=num(/GVW:\s*([\d,]{4,}|LEGAL)/i)||r.weight;break}
+  case 'OR':{r.permit_no=(g(/Permit #:\s*(OR[\d-]+)/)||[''])[0];two('Effective Date','until');
+   const h=L.find(l=>/^\s*Height:.*Width:/.test(l));if(h){const v=h.match(new RegExp(P_VAL,'g'))||[];if(v.length>=5){r.height=clean(v[0]);r.width=clean(v[1]);r.length=clean(v[3])}}
+   r.weight=num(/GVW:\s*([\d,]{4,})/i)||'';break}
     case 'WI': r.permit_no = (g(/Permit #\s*(SS\d+)/) || [''])[0]; break;
     case 'WV': {
       r.permit_no = (g(/Permit\s*#?:\s*(\d\d-\d{5,})/) || [''])[0];
