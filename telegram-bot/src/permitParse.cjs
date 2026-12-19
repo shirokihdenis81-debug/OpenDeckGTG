@@ -187,12 +187,17 @@ function lineSteps(t0,code,has){
  const list=(t.match(/ROUTING:\s*\n(.+)/)||[])[1]||'',ca=(t.match(/AUTHORIZED HIGHWAYS[^\n]*\n(.+)/)||[])[1]||'';const ids=[];
  if(list)for(const x of list.matchAll(/\b(?:I|US|SR|[A-Z]{2})-?\d{1,4}[NSEW]?\b/g)){const id=roadIds(x[0].replace(/[NSEW]$/,''),code)[0];if(id)ids.push([id,x[0]])}
  if(ca)for(const x of ca.matchAll(/-\s*0*(\d{1,3})([NSEW])\s*-/g)){const id=has?bare(x[1]):'I'+(+x[1]);if(id)ids.push([id,nameOf(id)+' '+x[2]])}
- if(ids.length){const o=(t.match(/ORIGIN:\s*(.+?)(?:\s{3,}|$)/m)||[])[1]||'',d=(t.match(/DESTINATION:\s*(.+)/)||[])[1]||'';const steps=[];let last='';
+ // UT: "LOAD: ...   From: <address>   To: <address>" in two columns; an end outside the state is a state line
+ let uf='',ut='';{const b=t.match(/^[^\n]*From:\s*([\s\S]*?)\n[^\n]*\bMiles:/m);if(b&&code==='UT'){const ls=b[0].split('\n');ls.pop();
+   ls.forEach((l,i)=>{if(i===0){const m=l.match(/From:\s*(.*?)\s{3,}To:\s*(.*)$/);if(m){uf+=m[1]+' ';ut+=m[2]+' '}}else{const c=l.trim().split(/\s{3,}/);uf+=(c[0]||'')+' ';ut+=(c[1]||'')+' '}})}}
+ const stOf=s=>(s.match(/,\s*([A-Z]{2})\b(?=\s*(?:\d{5}|,|$))/)||[])[1]||'';
+ const miles=+((t.match(/\b[A-Z][a-z]+ Miles:\s*(\d+(?:\.\d+)?)/)||[])[1]||0);
+ if(ids.length){const o=(t.match(/ORIGIN:\s*(.+?)(?:\s{3,}|$)/m)||[])[1]||(stOf(uf)&&stOf(uf)!==code?'state line':''),d=(t.match(/DESTINATION:\s*(.+)/)||[])[1]||(stOf(ut)&&stOf(ut)!==code?'state line':'');const steps=[];let last='';
   for(const [id,name] of ids){if(id===last)continue;steps.push({road:name,text:(steps.length?'Take ':'Start on ')+name});last=id}
   const lr=steps[steps.length-1].road;
   if(BORDER.test(o))Object.assign(steps[0],{border:true,nb:neighborOf(o,code),text:steps[0].text+' at the '+o.trim()});
   else if(o)steps[0].text+=' at '+o.trim();
-  steps.push({road:lr,text:'End on '+lr+(BORDER.test(d)?' at the '+d.trim():''),border:BORDER.test(d),end:true,nb:neighborOf(d,code)});return done(steps)}
+  steps.push({road:lr,text:'End on '+lr+(BORDER.test(d)?' at the '+d.trim():''),border:BORDER.test(d),end:true,nb:neighborOf(d,code)});return {steps,total:miles,mode:'after'}}
  // PA: "Leg Route Dir SR Miles To Intersection County" table
  const rows=[...t.matchAll(/^\s*(\d{1,2})\s{2,}(\d{4}|CR)\s{2,}(?:([NSEW])\s{2,})?(\d+\.\d+)\s{2,}(.+?)(?:\s{2,}\S+)?\s*$/gm)];
  if(rows.length>1){const steps=[];let cum=0;const seen=new Set();

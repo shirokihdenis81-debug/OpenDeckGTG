@@ -60,6 +60,7 @@ export async function processPermit(buf, { mapsDir, apiKey, log = () => {} }) {
       if (d && d.pair && d.pair.length === 2) last.pair = d.pair; else if (d && d.border) { last.border = true; last.nb = neighborOf(fd, code) }
     }
     if (steps.length < 2) throw new UserError(`Пермит ${p.state} ${p.permit_no} прочитан, но маршрут в нём не нашёлся.` + (apiKey ? '' : ' Для таких пермитов боту нужен ключ Claude API (см. инструкцию).'));
+    // (UT "Utah Miles" does not match the route length on the test permits, so it is not used to walk to an address finish)
     res = tr.place(steps, mode, code);
   }
   if (res.steps.length < 2) throw new UserError(`Пермит ${p.state} ${p.permit_no} прочитан, но дороги маршрута не нашлись на карте штата.`);

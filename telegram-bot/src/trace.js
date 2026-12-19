@@ -186,7 +186,7 @@ export class Tracer {
   place(steps, mode, code, { finalBorder = false } = {}) {
     const { g, map } = this;
     const J = junctions(steps, mode, code, map);
-    const n = steps.length;
+    let n = steps.length;
     const cand = steps.map((s, k) => {
       const { a, b, own } = J[k];
       let c = [];
@@ -197,7 +197,7 @@ export class Tracer {
       if (!c.length && border) { const r = (k === 0 ? (own || b) : (own || a)); if (r && map.has(r)) {
           c = this.borderNodes(r, s.nb || neighborOf(s.text, code));
           // no neighbour named: the travel direction picks the end of the road ("START I-80 W ... END I-80": the finish is the west end)
-          const dirOf = x => { const m = String(x || '').toUpperCase().match(/\b(NB|SB|EB|WB|NORTH|SOUTH|EAST|WEST|N|S|E|W)\b/); return m ? m[1][0] : '' };
+          const dirOf = x => { const m = String(x || '').toUpperCase().match(/(?:\b|\d)(NB|SB|EB|WB|NORTH|SOUTH|EAST|WEST|N|S|E|W)\b/); return m ? m[1][0] : '' };
           const dir = dirOf(s.road) || dirOf(steps[k === 0 ? 1 : k - 1]?.road) || dirOf(steps[0]?.road);
           if (c.length > 1 && dir && !(s.nb || neighborOf(s.text, code))) {
             const key = x => (dir === 'N' || dir === 'S' ? g.LA[x] : g.LO[x]) * ((dir === 'N' || dir === 'E') === (k !== 0) ? -1 : 1);
@@ -219,7 +219,8 @@ export class Tracer {
     const anchors = []; cand.forEach((c, k) => { if (c.length) anchors.push(k) });
     if (!anchors.length) return { steps: [], placed: 0, total: n };
     const roadsBetween = (i, j) => { const s = new Set(); for (let k = i; k <= j; k++) for (const x of [J[k].a, J[k].b, J[k].own]) if (x) s.add(x); return s };
-    const cumOf = k => (steps[k].cum != null && isFinite(steps[k].cum) ? +steps[k].cum : null);
+    const C = steps.map(s => (s.cum != null && s.cum !== '' && isFinite(s.cum) ? +s.cum : null));
+    const cumOf = k => C[k];
     // dynamic programming over anchors: best[k][i] = cost to reach candidate i of anchor k
     const best = [cand[anchors[0]].map(() => 0)], back = [cand[anchors[0]].map(() => -1)], paths = [null];
     for (let q = 1; q < anchors.length; q++) {
@@ -279,24 +280,38 @@ export class Tracer {
       }
       out[kb].via = viaOf(g, line.slice(lastIdx)); out[kb].line = true;
     }
+    // anchors without miles get them from the road line, so a finish given only by the total miles can still be walked to
+    for (let q = 1; q < anchors.length; q++) {
+      const ka = anchors[q - 1], kb = anchors[q], line = legs[q];
+      if (C[kb] != null || C[ka] == null || !line) continue;
+      let L = 0; for (let i = 1; i < line.length; i++) L += miles(g.LA[line[i - 1]], g.LO[line[i - 1]], g.LA[line[i]], g.LO[line[i]]);
+      C[kb] = +(C[ka] + L).toFixed(2);
+    }
     // points before the first / after the last anchor (an address start or finish): walk the road by the permit's miles
     const nodeAt = new Map(anchors.map((k, q) => [k, node[q]]));
     const extend = (k, from, prevNode, back) => {
       const cf = cumOf(from), ck = cumOf(k);
       if (cf == null || ck == null) return false;
       const leg = Math.abs(cf - ck); if (leg > 600) return false;
-      const R = roadsBetween(Math.min(k, from), Math.max(k, from));
-      const weight = w => (w >= 0 && map.ways[w].ids.some(x => R.has(x)) ? 1 : 6);
+      // the roads of the two points first (a finish address lies on the last road), then every road around them
+      const own = new Set([J[k].own, J[from].own].filter(Boolean));
       const src = nodeAt.get(from);
       if (leg < 0.05) { nodeAt.set(k, src); at(k, src); return true }
-      const res = g.dijkstra(src, weight, leg * 1.3 + 2);
-      const tol = leg * 0.12 + 0.3, other = prevNode;
-      let bestN = -1, bs = Infinity;
-      for (const [v, real] of res.real) {
-        if (Math.abs(real - leg) > tol) continue;
-        const off = res.dist.get(v) - real;
-        const sc = off * 2 + Math.abs(real - leg) - (other >= 0 ? miles(g.LA[v], g.LO[v], g.LA[other], g.LO[other]) * 0.5 : 0);
-        if (sc < bs) { bs = sc; bestN = v }
+      let bestN = -1, res = null;
+      for (const R of [own, roadsBetween(Math.min(k, from), Math.max(k, from))]) {
+        if (!R.size) continue;
+        const weight = w => (w >= 0 && map.ways[w].ids.some(x => R.has(x)) ? 1 : 6);
+        res = g.dijkstra(src, weight, leg * 1.3 + 2);
+        const tol = leg * 0.12 + 0.3, other = prevNode;
+        let bs = Infinity;
+        for (const [v, real] of res.real) {
+          if (Math.abs(real - leg) > tol) continue;
+          const off = res.dist.get(v) - real;
+          if (R === own && off / 5 > real * 0.3 + 0.3) continue;   // mostly off the point's own road: try the wider set
+          const sc = off * 2 + Math.abs(real - leg) - (other >= 0 ? miles(g.LA[v], g.LO[v], g.LA[other], g.LO[other]) * 0.5 : 0);
+          if (sc < bs) { bs = sc; bestN = v }
+        }
+        if (bestN >= 0) break;
       }
       if (bestN < 0) return false;
       const line = g.pathTo(res, src, bestN);
@@ -305,7 +320,15 @@ export class Tracer {
       return true;
     };
     let first = anchors[0], last = anchors[anchors.length - 1];
-    while (last < n - 1 && extend(last + 1, last, last > first ? nodeAt.get(last - 1) ?? -1 : -1, false)) last++;
+    while (last < n - 1) {
+      // a step without miles before a finish with miles (UT "Take SR-179" then the address): walk straight to the finish
+      let k = last + 1; if (cumOf(k) == null && cumOf(n - 1) != null) k = n - 1;
+      if (!extend(k, last, last > first ? nodeAt.get(last - 1) ?? -1 : -1, false)) break;
+      for (let j = last + 1; j < k; j++) out[k].text = out[j].text + '; ' + out[k].text;
+      out.splice(last + 1, k - last - 1); C.splice(last + 1, k - last - 1); J.splice(last + 1, k - last - 1);
+      const d = k - last - 1; n -= d; last++;
+      if (d) { for (const [kk, v] of [...nodeAt]) if (kk > last) { nodeAt.delete(kk); nodeAt.set(kk - d, v) } }
+    }
     while (first > 0 && extend(first - 1, first, first < last ? nodeAt.get(first + 1) ?? -1 : -1, true)) first--;
     const keep = out.filter((s, k) => k >= first && k <= last);
     const pre = out.slice(0, first).map(s => s.text), post = out.slice(last + 1).map(s => s.text);
