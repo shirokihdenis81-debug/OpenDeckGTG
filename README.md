@@ -2,8 +2,8 @@
 
 Android app for oversize-load drivers, by Sotfar LLC. One app, two sections in the bottom bar:
 
-- **OpenDeck**: axle weights and cargo placement. Tabs **Weighing** (start screen: Stage 2, cargo placement, Add cargo) and **Parameters** (Stage 1: trailer type, limits, empty weights). The page is `app/src/main/assets/opendeck.html`, a copy of the OpenDeckGTG web page with in-app tabs and compact controls.
-- **OSL Map**: permit route navigation. Tabs **Navigation** (map, maneuvers, Prev / Next) and **Permit** (permit data, rules). GPS guidance starts by itself as soon as a route file (`.osl.json`) is opened.
+- **Scales** (OpenDeck): axle weights and cargo placement. Tabs **Weighing** (start screen: Stage 2, cargo placement, Add cargo) and **Parameters** (Stage 1: trailer type, limits, empty weights). The page is `app/src/main/assets/opendeck.html`, a copy of the OpenDeckGTG web page with in-app tabs and compact controls.
+- **PermitNavi** (OSL Map): permit route navigation. Tabs **Navigation** (map, maneuvers, Prev / Next) and **Permit** (permit data, rules). GPS guidance starts by itself as soon as a route file (`.osl.json`) is opened.
 
 `applicationId` is `com.sotfar.opendeckgtg`. minSdk 26, targetSdk 34.
 

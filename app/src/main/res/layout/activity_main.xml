@@ -242,10 +242,10 @@
     <LinearLayout android:layout_width="match_parent" android:layout_height="60dp" android:orientation="horizontal"
         android:background="#F7F8F9">
         <Button android:id="@+id/secDeck" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"
-            android:text="OpenDeck" android:textAllCaps="false" android:textSize="16sp" android:textStyle="bold"
+            android:text="Scales" android:textAllCaps="false" android:textSize="16sp" android:textStyle="bold"
             android:background="@android:color/transparent" />
         <Button android:id="@+id/secOsl" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"
-            android:text="OSL Map" android:textAllCaps="false" android:textSize="16sp" android:textStyle="bold"
+            android:text="PermitNavi" android:textAllCaps="false" android:textSize="16sp" android:textStyle="bold"
             android:background="@android:color/transparent" />
         <Button android:id="@+id/update" android:layout_width="wrap_content" android:layout_height="match_parent"
             android:text="⟳ Update" android:textAllCaps="false" android:textSize="14sp" android:textColor="#55636E"

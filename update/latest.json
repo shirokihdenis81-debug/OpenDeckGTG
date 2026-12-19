@@ -1,5 +1,5 @@
 {
-  "version": "1.0.2",
-  "notes": "OpenDeck (Weighing, Parameters) and OSL Map (Navigation, Permit) in one app. Prev / Next buttons; GPS navigation starts when a route file opens. Update button and a daily check for new versions.",
-  "apk": "update/OpenDeckGTG-1.0.2.apk"
+  "version": "1.0.3",
+  "notes": "Bottom tabs renamed: OpenDeck is now Scales, OSL Map is now PermitNavi.",
+  "apk": "update/OpenDeckGTG-1.0.3.apk"
 }
