@@ -64,7 +64,7 @@ async function setup(cfg) {
     catch (e) { console.log('Telegram не принял этот токен (' + e.message + '). Попробуй ещё раз.\n') }
   }
   if (cfg.claude_key === undefined) {
-    const k = await ask('Ключ Claude API для пермитов AR, CT, MO, PA, WI (начинается с sk-ant-).\nЕсли ключа нет, просто нажми Enter:\n> ');
+    const k = await ask('Ключ Claude API: нужен для CA, MI, UT и уточняет AR, CT, IA, MO, NE, PA, WI (начинается с sk-ant-).\nЕсли ключа нет, просто нажми Enter:\n> ');
     cfg.claude_key = k.startsWith('sk-ant-') ? k : '';
   }
   if (process.platform === 'win32' && cfg.autostart === undefined) {
@@ -97,7 +97,7 @@ const HELP = `Пришли мне PDF пермита, я отвечу:
 • файлом <b>.osl</b> для приложения OpenDeckGTG (вкладка PermitNavi → открыть файл .osl);
 • ссылкой на маршрут в <b>Google Maps</b>.
 
-Штаты: GA, IL, IN, MA, NC, NH, OH, SC, TX, WV читаются по таблице маршрута; AR, CT, MO, PA, WI — по строке маршрута%CLAUDE%.
+Штаты: GA, IL, IN, MA, NC, NH, NV, OH, SC, TX, WV, WY читаются по таблице маршрута; AR, CT, IA, MO, NE, PA, WI — по строке маршрута%CLAUDE%; CA, MI, UT — только с ключом Claude API.
 Точки маршрута ставятся по картам дорог штата и милям из пермита. Всегда сверяйся с самим пермитом.
 
 /invite — пригласить ещё одного человека (только для хозяина бота)`;

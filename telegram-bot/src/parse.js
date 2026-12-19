@@ -42,7 +42,12 @@ export const PARSE_STATES = [
   ['NH', 'New Hampshire', /State of New Hampshire/i], ['OH', 'Ohio', /STATE OF OHIO|Ohio Department of Transportation/i],
   ['PA', 'Pennsylvania', /PennDOT|Pennsylvania Department of Transportation/i], ['SC', 'South Carolina', /SOUTH CAROLINA DEPARTMENT OF TRANSPORTATION/i],
   ['TX', 'Texas', /Texas Oversize\/Overweight|TxDMV|Texas Department of Motor Vehicles/i], ['WI', 'Wisconsin', /Wisconsin Department of Transportation/i],
-  ['WV', 'West Virginia', /WEST VIRGINIA DIVISION OF HIGHWAYS/i]];
+  ['WV', 'West Virginia', /WEST VIRGINIA DIVISION OF HIGHWAYS/i],
+  // added 19.12 with the planner (batch 3)
+ ['CA','California',/STATE OF CALIFORNIA\W+DEPARTMENT OF TRANSPORTATION/i],['IA','Iowa',/iowadot\.gov|Iowa Department of Transportation/i],
+ ['MI','Michigan',/Lansing, Michigan|Michigan Department of Transportation/i],['NE','Nebraska',/State of Nebraska Department of Transportation/i],
+ ['NV','Nevada',/^\s*Nevada\b[\s\S]{0,80}Department of Transportation/im],['UT','Utah',/UTAH DEPARTMENT OF TRANSPORTATION/i],
+ ['WY','Wyoming',/State of Wyoming/i]];
 
 const P_VAL = String.raw`(\d{1,3}\s*(?:'|ft)\s*(?:\d{1,2}(?:\.\d+)?\s*(?:"|''|in)?)?|\d{1,3}-\d\d|LEGAL)`;
 const P_DATE = String.raw`(\d{1,2}\/\d{1,2}\/\d{4})`;
@@ -113,6 +118,21 @@ export function parsePermit(t) {
       for (let i = 1; i < L.length; i++) if (/Load Description:\s+Gross Weight:/.test(L[i])) { const m = L[i - 1].match(/([\d,]{4,}|LEGAL)\s*$/); if (m) r.weight = m[1] }
       break;
     }
+  case 'CA':{r.permit_no=(g(/\b([a-z]\d{2}-\d{5,})\b/i)||[''])[0];two('\\bFROM:','\\bTO:');
+   const m=t.match(/MAXIMUM HEIGHT:\s*(\S+\s*\S*")\s+MAXIMUM WIDTH:\s*(\S+\s*\S*")\s+MAXIMUM OVERALL LENGTH:\s*(\S+\s*\S*")/i);if(m){r.height=m[1];r.width=m[2];r.length=m[3]}
+   r.weight=num(/GROSS NOT TO EXCEED\s*([\d,]{4,})/i)||r.weight;break}
+  case 'IA':r.permit_no=(g(/Permit #\s*(\d+)/)||[''])[0];break;
+  case 'MI':{r.permit_no=(g(/Permit No:\s*(\d+)/)||[''])[0];
+   const e=t.match(/Effective Dates:\s*([\d\/,\s]+)/);if(e){const d=e[1].match(/\d{1,2}\/\d{1,2}\/\d{4}/g)||[];if(d.length){r.valid_from=d[0];r.valid_to=d[d.length-1]}}
+   const o=L.find(l=>/^\s*Overall:\s{3,}/.test(l));if(o){const c=cols(o);r.width=clean(c[1]);r.height=clean(c[2]);r.length=clean(c[3]);r.weight=clean(c[4]||'')}break}
+  case 'NE':{const i=L.findIndex(l=>/^\s*Permit No\.\s*$/.test(l));r.permit_no=i>0?((L[i-1].match(/(\d{6,})/)||[])[1]||''):(g(/Permit No\.\s*(\d+)/)||[''])[0];
+   const k=L.findIndex(l=>/^\s*Valid Dates of Permits:/.test(l));const m=k>0&&L[k-1].match(new RegExp(P_DATE+String.raw`\s*-\s*`+P_DATE));if(m){r.valid_from=m[1];r.valid_to=m[2]}break}
+  case 'NV':r.permit_no=(g(/Permit #:\s*(\d+)/)||[''])[0];two('Effective Date','until');break;
+  case 'UT':{r.permit_no=(g(/\bNo\.\s*(\d{6,})/)||[''])[0];two('Starts','Expires');
+   const i=L.findIndex(l=>/^\s*SIZE:.*Width\s+Length\s+Height/.test(l));if(i>=0){const v=cols(L[i+1]||'');if(v.length>=3){[r.width,r.length,r.height]=v.slice(-3).map(clean)}}
+   r.weight=num(/Gross (?:Vehicle )?Weight:\s*([\d,]{4,})/i)||'';break}
+  case 'WY':{const i=L.findIndex(l=>/Permit Number:\s*$/.test(l));r.permit_no=i>0?((L[i-1].match(/(\d{9,})/)||[])[1]||''):(g(/Permit Number:\s*(\d+)/)||[''])[0];
+   two('Effective Date','Expiration Date');r.weight=num(/GVW:\s*([\d,]{4,}|LEGAL)/i)||r.weight;break}
     case 'WI': r.permit_no = (g(/Permit #\s*(SS\d+)/) || [''])[0]; break;
     case 'WV': {
       r.permit_no = (g(/Permit\s*#?:\s*(\d\d-\d{5,})/) || [''])[0];

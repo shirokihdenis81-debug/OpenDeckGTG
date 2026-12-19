@@ -11,7 +11,37 @@ const BORDER = /state\s*line|border|\bline\b/i;
 export function routeLineSteps(t, code, map) {
   const has = id => map && map.has(id);
   const bare = n => ['I', 'US', 'S'].map(c => c + +n).find(has) || '';
-  let m = t.match(/(?:Routes Traveled|ROUTE|Route):\s+(START ON[\s\S]+?END ON[\s\S]+?)(?:\)\s*\n|\n[A-Z][A-Z ]{6,}\n|\n\s*\n)/);
+  // NE: "Detailed Routing: START I-80 W MP DOUGLAS 455.31;END I-80 MP KIMBALL 0.00" (mileposts give the miles; MP 0 is the state line)
+  const det = t.match(/Detailed Routing:\s+(.+)/);
+  if (det && /\bMP\b/.test(det[1])) {
+    const steps = []; let cum = 0, prev = null;
+    for (const part of det[1].split(';')) {
+      const mp = part.match(/\bMP\s+.*?(\d+(?:\.\d+)?)\s*$/), id = roadIds(part.replace(/\bMP\b.*$/, ''), code)[0];
+      if (!id) continue;
+      const v = mp ? parseFloat(mp[1]) : null;
+      if (prev && cum != null) cum = prev.id === id && v != null && prev.v != null ? +(cum + Math.abs(v - prev.v)).toFixed(2) : null;
+      const name = part.replace(/^\s*(START|END)\s+/i, '').replace(/\s+MP\b.*$/, '').trim();
+      const end = /^\s*END\b/i.test(part), start = !steps.length;
+      steps.push({ road: name, text: (start ? 'Start on ' : end ? 'End on ' : 'Take ') + name + (v === 0 ? ' at the state line' : ''), cum, border: v === 0, start, end });
+      prev = { id, v };
+    }
+    if (steps.length > 1) return { steps, mode: 'after' };
+  }
+  // "START ON ..., ..., END ON ..." (AR, MO, WI, IA, NE); label lines such as "Authorized Route:" may sit inside it
+  let m = null;
+  {
+    const i = t.search(/START ON\s/);
+    if (i >= 0) {
+      const lines = t.slice(i).split('\n'), take = [];
+      let ended = false;
+      for (const l of lines) {
+        if (/^\s*[A-Za-z ]{3,30}:\s*$/.test(l)) continue;
+        if (ended) { const open = (take.join(' ').match(/\(/g) || []).length - (take.join(' ').match(/\)/g) || []).length; if ((open > 0 || /BORDER|STATE LINE|\bLINE\b/i.test(l)) && take.length < 12) take.push(l); else break; continue }
+        take.push(l); if (/END ON/.test(l)) ended = true; if (take.length > 12) break;
+      }
+      if (ended) m = [null, take.join('\n')];
+    }
+  }
   if (m) {
     const s = m[1].replace(/\s*\n\s*/g, ' ');
     // split on commas outside parentheses
@@ -50,6 +80,21 @@ export function routeLineSteps(t, code, map) {
       return { steps, mode: 'after' };
     }
   }
+  // UT: "ROUTING:\nI-80W, US-201W, I-80W US-179S"; CA: "AUTHORIZED HIGHWAYS ...\n* from X - 080E - to NV LINE 80 exit *"
+  const list = (t.match(/ROUTING:\s*\n(.+)/) || [])[1] || '';
+  const ca = (t.match(/AUTHORIZED HIGHWAYS[^\n]*\n(.+)/) || [])[1] || '';
+  const ids = [];
+  if (list) for (const x of list.matchAll(/\b(?:I|US|SR|[A-Z]{2})-?\d{1,4}[NSEW]?\b/g)) { const id = roadIds(x[0].replace(/[NSEW]$/, ''), code)[0]; if (id) ids.push([id, x[0]]) }
+  if (ca) for (const x of ca.matchAll(/-\s*0*(\d{1,3})([NSEW])\s*-/g)) { const id = bare(x[1]); if (id) ids.push([id, id.replace(/^(I|US|S)/, (q) => q === 'S' ? code + '-' : q + '-') + ' ' + x[2]]) }
+  if (ids.length) {
+    const o = (t.match(/ORIGIN:\s*(.+?)(?:\s{3,}|$)/m) || [])[1] || '', d = (t.match(/DESTINATION:\s*(.+)/) || [])[1] || '';
+    const steps = []; let last = '';
+    for (const [id, name] of ids) { if (id === last) continue; steps.push({ road: name, text: (steps.length ? 'Take ' : 'Start on ') + name }); last = id }
+    const lr = steps[steps.length - 1].road;
+    if (BORDER.test(o)) Object.assign(steps[0], { border: true, nb: neighborOf(o, code), text: steps[0].text + ' at the ' + o.trim() });
+    steps.push({ road: lr, text: 'End on ' + lr + (BORDER.test(d) ? ' at the ' + d.trim() : ''), border: BORDER.test(d), end: true, nb: neighborOf(d, code) });
+    return { steps, mode: 'after' };
+  }
   // PA: "Leg Route Dir SR Miles To Intersection County" table
   const rows = [...t.matchAll(/^\s*(\d{1,2})\s{2,}(\d{4}|CR)\s{2,}(?:([NSEW])\s{2,})?(\d+\.\d+)\s{2,}(.+?)(?:\s{2,}\S+)?\s*$/gm)];
   if (rows.length > 1) {
@@ -69,8 +114,10 @@ export function routeLineSteps(t, code, map) {
 }
 
 /** Which roads each point joins. mode 'before': a step's road is the road driven up to it (ProMiles tables); 'after': the road it turns onto. */
-function junctions(steps, mode, code) {
-  const id = s => roadIds(s.road, code)[0] || roadIds(s.text, code)[0] || '';
+function junctions(steps, mode, code, map) {
+  // a number the map knows under another class (UT "US-201" is SR-201)
+  const fix = x => { if (!x || !map || map.has(x)) return x; const n = x.replace(/^\D+/, ''); return ['I', 'US', 'S'].map(c => c + n).find(y => map.has(y)) || x };
+  const id = s => fix(roadIds(s.road, code)[0] || roadIds(s.text, code)[0] || '');
   const r = steps.map(id);
   return steps.map((s, k) => {
     let a, b;
@@ -138,7 +185,7 @@ export class Tracer {
    */
   place(steps, mode, code, { finalBorder = false } = {}) {
     const { g, map } = this;
-    const J = junctions(steps, mode, code);
+    const J = junctions(steps, mode, code, map);
     const n = steps.length;
     const cand = steps.map((s, k) => {
       const { a, b, own } = J[k];
@@ -147,7 +194,16 @@ export class Tracer {
       const border = s.border || (k === 0 && /state line|border/i.test(s.text)) || (k === n - 1 && (finalBorder || /state line|border/i.test(s.text)));
       if (s.pair && map.has(s.pair[0]) && map.has(s.pair[1])) c = this.junctionNodes(s.pair[0], s.pair[1]);
       if (!c.length && a && b && a !== b && map.has(a) && map.has(b)) c = this.junctionNodes(a, b);
-      if (!c.length && border) { const r = (k === 0 ? (own || b) : (own || a)); if (r && map.has(r)) c = this.borderNodes(r, s.nb || neighborOf(s.text, code)) }
+      if (!c.length && border) { const r = (k === 0 ? (own || b) : (own || a)); if (r && map.has(r)) {
+          c = this.borderNodes(r, s.nb || neighborOf(s.text, code));
+          // no neighbour named: the travel direction picks the end of the road ("START I-80 W ... END I-80": the finish is the west end)
+          const dirOf = x => { const m = String(x || '').toUpperCase().match(/\b(NB|SB|EB|WB|NORTH|SOUTH|EAST|WEST|N|S|E|W)\b/); return m ? m[1][0] : '' };
+          const dir = dirOf(s.road) || dirOf(steps[k === 0 ? 1 : k - 1]?.road) || dirOf(steps[0]?.road);
+          if (c.length > 1 && dir && !(s.nb || neighborOf(s.text, code))) {
+            const key = x => (dir === 'N' || dir === 'S' ? g.LA[x] : g.LO[x]) * ((dir === 'N' || dir === 'E') === (k !== 0) ? -1 : 1);
+            c = [c.slice().sort((x, y) => key(x) - key(y))[0]];
+          }
+        } }
       if (hint) {
         const near = c.filter(x => miles(g.LA[x], g.LO[x], hint[0], hint[1]) < (s.exact ? 2 : 15));
         if (near.length) c = near;
@@ -228,7 +284,7 @@ export class Tracer {
     const extend = (k, from, prevNode, back) => {
       const cf = cumOf(from), ck = cumOf(k);
       if (cf == null || ck == null) return false;
-      const leg = Math.abs(cf - ck); if (leg > 150) return false;
+      const leg = Math.abs(cf - ck); if (leg > 600) return false;
       const R = roadsBetween(Math.min(k, from), Math.max(k, from));
       const weight = w => (w >= 0 && map.ways[w].ids.some(x => R.has(x)) ? 1 : 6);
       const src = nodeAt.get(from);

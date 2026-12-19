@@ -32,7 +32,7 @@ export async function processPermit(buf, { mapsDir, apiKey, log = () => {} }) {
   const text = await readPdf(buf);
   const p = parsePermit(text);
   const notes = [];
-  if (!p.state_code) throw new UserError('Не понял, из какого штата этот пермит. Сейчас бот знает пермиты AR, CT, GA, IL, IN, MA, MO, NC, NH, OH, PA, SC, TX, WI, WV.');
+  if (!p.state_code) throw new UserError('Не понял, из какого штата этот пермит. Сейчас бот знает пермиты AR, CA, CT, GA, IA, IL, IN, MA, MI, MO, NC, NE, NH, NV, OH, PA, SC, TX, UT, WI, WV, WY.');
   const code = p.state_code;
   const tr = await tracerFor(code, mapsDir);
   let steps = p.steps.map(s => ({ ...s })), mode = p.mode, rules = [], source = 'table';
@@ -49,7 +49,7 @@ export async function processPermit(buf, { mapsDir, apiKey, log = () => {} }) {
     } catch (e) { notes.push('Claude не ответил (' + (e.message || e) + '), точки поставлены без него.') }
   }
   if (!res) {
-    if (steps.length < 2) throw new UserError(`Пермит ${p.state} ${p.permit_no} прочитан, но маршрут в нём не нашёлся.` + (apiKey ? '' : ' Для таких пермитов боту нужен ключ Claude API (см. инструкцию).'));
+    if (!steps.length) throw new UserError(`Пермит ${p.state} ${p.permit_no} прочитан, но маршрут в нём не нашёлся.` + (apiKey ? '' : ' Для таких пермитов боту нужен ключ Claude API (см. инструкцию).'));
     // the permit's start and finish, when they are a state line or a junction
     if (mode === 'before') {
       const o = endHint((text.match(/Origin:\s*(.+)/) || [])[1], code);
@@ -59,6 +59,7 @@ export async function processPermit(buf, { mapsDir, apiKey, log = () => {} }) {
       const last = steps[steps.length - 1];
       if (d && d.pair && d.pair.length === 2) last.pair = d.pair; else if (d && d.border) { last.border = true; last.nb = neighborOf(fd, code) }
     }
+    if (steps.length < 2) throw new UserError(`Пермит ${p.state} ${p.permit_no} прочитан, но маршрут в нём не нашёлся.` + (apiKey ? '' : ' Для таких пермитов боту нужен ключ Claude API (см. инструкцию).'));
     res = tr.place(steps, mode, code);
   }
   if (res.steps.length < 2) throw new UserError(`Пермит ${p.state} ${p.permit_no} прочитан, но дороги маршрута не нашлись на карте штата.`);
@@ -77,7 +78,9 @@ export async function processPermit(buf, { mapsDir, apiKey, log = () => {} }) {
       ...(s.cum != null && isFinite(parseFloat(s.cum)) ? { cum: parseFloat(s.cum) } : {}),
     })),
   };
-  return { info, osl, links: mapsLinks(osl.steps), notes, source };
+  const links = mapsLinks(osl.steps);
+  if (!links.length) throw new UserError(`Пермит ${p.state} ${p.permit_no} прочитан, но поставить маршрут на карту не получилось.` + (apiKey ? '' : ' С ключом Claude API бот разберёт такой пермит.'));
+  return { info, osl, links, notes, source };
 }
 
 export class UserError extends Error {}
