@@ -64,7 +64,7 @@ async function setup(cfg) {
     catch (e) { console.log('Telegram не принял этот токен (' + e.message + '). Попробуй ещё раз.\n') }
   }
   if (cfg.claude_key === undefined) {
-    const k = await ask('Ключ Claude API: нужен для CA, MI, UT и уточняет AR, CT, IA, MO, NE, PA, WI (начинается с sk-ant-).\nЕсли ключа нет, просто нажми Enter:\n> ');
+    const k = await ask('Ключ Claude API не обязателен (начинается с sk-ant-): он только уточняет маршруты, записанные одной строкой.\nЕсли ключа нет, просто нажми Enter:\n> ');
     cfg.claude_key = k.startsWith('sk-ant-') ? k : '';
   }
   if (process.platform === 'win32' && cfg.autostart === undefined) {
@@ -97,7 +97,7 @@ const HELP = `Пришли мне PDF пермита, я отвечу:
 • файлом <b>.osl</b> для приложения OpenDeckGTG (вкладка PermitNavi → открыть файл .osl);
 • ссылкой на маршрут в <b>Google Maps</b>.
 
-Штаты: GA, IL, IN, MA, NC, NH, NV, OH, OR, SC, TX, WV, WY читаются по таблице маршрута; AR, CT, IA, MO, NE, PA, WI — по строке маршрута%CLAUDE%; CA, MI, UT — только с ключом Claude API.
+Штаты (23): AR, CA, CT, GA, IA, IL, IN, MA, MI, MO, NC, NE, NH, NV, OH, OR, PA, SC, TX, UT, WI, WV, WY. Ключ Claude API не нужен; там, где маршрут записан одной строкой (AR, CA, CT, IA, MI, MO, NE, UT, WI), точки ставятся по названиям дорог%CLAUDE%.
 Точки маршрута ставятся по картам дорог штата и милям из пермита. Всегда сверяйся с самим пермитом.
 
 /invite — пригласить ещё одного человека (только для хозяина бота)`;
@@ -144,7 +144,7 @@ async function onMessage(cfg, msg) {
   if (!cfg.owner) { cfg.owner = uid; cfg.users.push(uid); saveConfig(cfg); log('owner set', uid, msg.from?.username || '') }
   if (!cfg.users.includes(uid)) {
     const m = text.match(/^\/(?:join|start)\s+(\S+)/);
-    if (m && cfg.invite && m[1] === cfg.invite) { cfg.users.push(uid); cfg.invite = ''; saveConfig(cfg); return send(chat, 'Готово, доступ открыт.\n\n' + HELP.replace('%CLAUDE%', cfg.claude_key ? ' (с помощью Claude)' : '')) }
+    if (m && cfg.invite && m[1] === cfg.invite) { cfg.users.push(uid); cfg.invite = ''; saveConfig(cfg); return send(chat, 'Готово, доступ открыт.\n\n' + HELP.replace('%CLAUDE%', cfg.claude_key ? ' и уточняются через Claude' : '')) }
     return send(chat, 'Это личный бот. Попроси у хозяина код приглашения и пришли: /join КОД');
   }
   if (msg.document) return onDocument(cfg, msg);
@@ -153,7 +153,7 @@ async function onMessage(cfg, msg) {
     cfg.invite = Math.random().toString(36).slice(2, 8).toUpperCase(); saveConfig(cfg);
     return send(chat, `Перешли это человеку:\n\nОткрой @${esc(cfg.bot_name || 'бота')} и отправь <code>/join ${cfg.invite}</code>\n\nКод одноразовый.`);
   }
-  return send(chat, HELP.replace('%CLAUDE%', cfg.claude_key ? ' (с помощью Claude)' : ' (точнее с ключом Claude API, см. инструкцию)'));
+  return send(chat, HELP.replace('%CLAUDE%', cfg.claude_key ? ' и уточняются через Claude' : ''));
 }
 
 async function main() {

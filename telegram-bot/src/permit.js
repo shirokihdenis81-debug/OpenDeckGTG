@@ -35,7 +35,7 @@ export async function processPermit(buf, { mapsDir, apiKey, log = () => {} }) {
   if (!p.state_code) throw new UserError('Не понял, из какого штата этот пермит. Сейчас бот знает пермиты AR, CA, CT, GA, IA, IL, IN, MA, MI, MO, NC, NE, NH, NV, OH, OR, PA, SC, TX, UT, WI, WV, WY.');
   const code = p.state_code;
   const tr = await tracerFor(code, mapsDir);
-  let steps = p.steps.map(s => ({ ...s })), mode = p.mode, rules = [], source = 'table';
+  let steps = p.steps.map(s => ({ ...s })), mode = p.mode, rules = [], source = TEXT_ROUTE.has(code) ? 'line' : 'table';
   if (!steps.length) { const x = routeLineSteps(text, code, tr.map); steps = x.steps; mode = x.mode; source = 'line' }
   let res = null;
   // Claude for permits with only a text route line, when the user gave a key
@@ -82,6 +82,9 @@ export async function processPermit(buf, { mapsDir, apiKey, log = () => {} }) {
   if (!links.length) throw new UserError(`Пермит ${p.state} ${p.permit_no} прочитан, но поставить маршрут на карту не получилось.` + (apiKey ? '' : ' С ключом Claude API бот разберёт такой пермит.'));
   return { info, osl, links, notes, source };
 }
+
+// states whose permits give the route only as a line of road names
+const TEXT_ROUTE = new Set(['AR', 'CA', 'CT', 'IA', 'MI', 'MO', 'NE', 'UT', 'WI']);
 
 export class UserError extends Error {}
 
