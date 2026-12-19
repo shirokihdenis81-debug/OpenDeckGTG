@@ -29,3 +29,10 @@ To ship a version:
 3. Put it in `update/` (remove the older APK there), point `update/latest.json` at it, commit and push to `main`.
 
 The app compares `version` with its own, downloads the APK and opens the Android installer.
+
+## Offline road maps
+
+PermitNavi draws OpenStreetMap roads by state (highways, secondary and county roads).
+The files are on the `maps` branch (`maps/index.json`, `maps/XX.bin.gz`, ~67 MB for 50 states + DC),
+read by `OfflineMaps.kt` from raw.githubusercontent.com. The permit's state downloads by itself;
+Permit → Offline road maps chooses more. To refresh the data, rebuild the files with `maps/pack.py` on that branch.

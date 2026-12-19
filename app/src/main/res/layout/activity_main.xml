@@ -171,6 +171,25 @@
                 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
                     android:background="@drawable/card" android:orientation="vertical" android:padding="14dp"
                     android:layout_marginTop="12dp">
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:text="Offline road maps" android:textColor="#16181B" android:textSize="18sp" android:textStyle="bold" />
+                    <TextView android:id="@+id/mapsStatus" android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp" android:textColor="#5B6168" android:textSize="14sp"
+                        android:text="State maps with all highways, secondary and county roads. They work without internet." />
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:orientation="horizontal" android:layout_marginTop="8dp">
+                        <Button android:id="@+id/mapsChoose" android:layout_width="0dp" android:layout_weight="1" android:layout_height="52dp"
+                            android:text="Choose states" android:textAllCaps="false" android:textColor="#FFFFFF"
+                            android:background="@drawable/btn_dark" android:layout_marginEnd="6dp" />
+                        <Button android:id="@+id/mapsAll" android:layout_width="0dp" android:layout_weight="1" android:layout_height="52dp"
+                            android:text="Download all states" android:textAllCaps="false" android:textColor="#FFFFFF"
+                            android:background="@drawable/btn_blue" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:background="@drawable/card" android:orientation="vertical" android:padding="14dp"
+                    android:layout_marginTop="12dp">
                     <TextView android:id="@+id/pTitle" android:layout_width="match_parent" android:layout_height="wrap_content"
                         android:text="No permit loaded" android:textColor="#16181B" android:textSize="24sp" android:textStyle="bold" />
                     <TextView android:id="@+id/pMeta" android:layout_width="match_parent" android:layout_height="wrap_content"

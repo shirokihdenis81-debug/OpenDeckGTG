@@ -93,11 +93,19 @@ class RouteMapView @JvmOverloads constructor(ctx: Context, attrs: AttributeSet? 
     private val pState = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFF6B7178.toInt(); textAlign = Paint.Align.CENTER }
     private val pShield = Paint(Paint.ANTI_ALIAS_FLAG)
 
+    // state road maps (OpenStreetMap, downloaded per state): motorway/trunk, primary, secondary, tertiary
+    private val pOsm = arrayOf(stroke(0xFF1A4FA0.toInt(), 3f), stroke(0xFFE8892B.toInt(), 2.2f), stroke(0xFFD9A400.toInt(), 1.6f), stroke(0xFF9AA0A6.toInt(), 1.1f))
+    private val osmW = floatArrayOf(3f, 2.2f, 1.6f, 1.1f)
+    /** map scale from which each road group is drawn (nav zoom is about 200 on a phone) */
+    private val osmMin = floatArrayOf(8f, 12f, 25f, 60f)
+
     private fun stroke(c: Int, w: Float) = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = c; style = Paint.Style.STROKE; strokeWidth = w }
 
     init {
         setBackgroundColor(0xFFFFFFFF.toInt())
         if (base == null) Thread { base = loadBase(ctx); post { invalidate() } }.start()
+        OfflineMaps.init(ctx) { postInvalidate() }
+        pOsm.forEach { it.strokeCap = Paint.Cap.ROUND; it.strokeJoin = Paint.Join.ROUND }
     }
 
     // ---------- data ----------
@@ -195,13 +203,25 @@ class RouteMapView @JvmOverloads constructor(ctx: Context, attrs: AttributeSet? 
         if (!fitted) doFit()
         val b = base
         val k = 1f / scale               // 1 screen px in map units
+        val vis = RectF(ox, oy, ox + width / scale, oy + height / scale)
+        // downloaded state maps in view; once zoomed in on one, they replace the rough built-in roads
+        val osm = if (scale >= osmMin[0]) OfflineMaps.visible(vis) else emptyList()
+        val cx = vis.centerX(); val cy = vis.centerY()
+        val osmHere = scale >= 12f && osm.any { it.state.box.contains(cx, cy) }
         c.save()
         c.scale(scale, scale); c.translate(-ox, -oy)
         if (b != null) {
             c.drawPath(b.land, pLand)
             pBorder.strokeWidth = 1f * dp * k; c.drawPath(b.borders, pBorder)
-            pUS.strokeWidth = 2f * dp * k; c.drawPath(b.us, pUS)
-            pI.strokeWidth = 3.6f * dp * k; c.drawPath(b.inter, pI)
+            if (!osmHere) {
+                pUS.strokeWidth = 2f * dp * k; c.drawPath(b.us, pUS)
+                pI.strokeWidth = 3.6f * dp * k; c.drawPath(b.inter, pI)
+            }
+        }
+        for (g in 3 downTo 0) {
+            if (scale < osmMin[g]) continue
+            pOsm[g].strokeWidth = osmW[g] * dp * k
+            for (r in osm) for (t in r.tiles) { val p = t.paths[g] ?: continue; if (RectF.intersects(t.box, vis)) c.drawPath(p, pOsm[g]) }
         }
         pCase.strokeWidth = 8f * dp * k; c.drawPath(routePath, pCase)
         pRoute.strokeWidth = 4f * dp * k
@@ -213,11 +233,22 @@ class RouteMapView @JvmOverloads constructor(ctx: Context, attrs: AttributeSet? 
         c.restore()
 
         // labels and markers in screen space (constant size)
-        val vis = RectF(ox, oy, ox + width / scale, oy + height / scale)
+        if (osmHere && scale > 40f) {
+            val done = HashSet<String>(); var n = 0
+            loop@ for (r in osm) for (t in r.tiles) {
+                if (!RectF.intersects(t.box, vis)) continue
+                for (l in t.labels) {
+                    if (!vis.contains(l.p.x, l.p.y) || !done.add(l.ref)) continue
+                    val num = if (l.interstate || l.ref.startsWith("US ")) l.ref.substringAfter(' ') else l.ref
+                    shield(c, num, l.interstate, sx(l.p.x), sy(l.p.y), 1.5f)
+                    if (++n > 40) break@loop
+                }
+            }
+        }
         if (b != null) {
             pState.textSize = 11f * dp
             if (scale < 40f) for ((name, p) in b.stateNames) if (vis.contains(p.x, p.y)) c.drawText(name, sx(p.x), sy(p.y), pState)
-            if (scale > 2.5f) {
+            if (scale > 2.5f && !osmHere) {
                 var n = 0
                 for ((name, inter, p) in b.roadLabels) {
                     if (!vis.contains(p.x, p.y)) continue

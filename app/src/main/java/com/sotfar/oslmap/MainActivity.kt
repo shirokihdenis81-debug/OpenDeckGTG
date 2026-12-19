@@ -72,6 +72,8 @@ class MainActivity : AppCompatActivity() {
     private var nextIdx = 1                  // maneuver highlighted when not navigating (manual Next)
     private var pendingMode: String? = null
     @Volatile private var snapping = false
+    private lateinit var mapsStatus: TextView
+    @Volatile private var mapsBusy = false
     private var followPending = false
     private var lastClipHash = 0
     private var askedAlways = false
@@ -156,6 +158,11 @@ class MainActivity : AppCompatActivity() {
             toast("Upload the PDF, tap Show on map, then Download .osl file (or Copy) and come back")
         }
         snapBtn.setOnClickListener { snap() }
+        // offline road maps by state
+        mapsStatus = findViewById(R.id.mapsStatus)
+        findViewById<Button>(R.id.mapsChoose).setOnClickListener { chooseMaps() }
+        findViewById<Button>(R.id.mapsAll).setOnClickListener { downloadAllMaps() }
+        refreshMapsStatus()
         findViewById<Button>(R.id.readRules).setOnClickListener { readRules() }
         findViewById<Button>(R.id.stopRead).setOnClickListener { tts?.stop() }
         findViewById<Button>(R.id.alwaysBtn).setOnClickListener { setupAlways(force = true) }
@@ -292,6 +299,7 @@ class MainActivity : AppCompatActivity() {
             }
             pWarn.visibility = if (rf.warnings.isEmpty()) View.GONE else View.VISIBLE
             pWarn.text = rf.warnings.joinToString("\n") { "⚠ $it" }
+            autoMaps(rf)
             if (!quiet) {
                 toast("Permit loaded: ${rf.info.title.ifBlank { "${rf.steps.size} maneuvers" }}")
                 // a newly loaded route file starts GPS navigation by itself
@@ -324,6 +332,88 @@ class MainActivity : AppCompatActivity() {
                 }
             }
         }.start()
+    }
+
+    // ---------- offline road maps ----------
+    private fun refreshMapsStatus() {
+        val d = OfflineMaps.downloaded()
+        mapsStatus.text = if (d.isEmpty())
+            "State maps with highways, secondary and county roads, for use without internet. The permit's state downloads by itself when you load a permit."
+        else "On this device (${d.size}): ${d.joinToString(", ") { it.code }} · ${"%.0f".format(d.sumOf { it.size } / 1e6)} MB. " +
+             "Secondary and county roads show when you zoom in on the map."
+    }
+
+    /** The list of states from GitHub (or the saved copy when offline). */
+    private fun withIndex(quiet: Boolean, then: (List<OfflineMaps.State>) -> Unit) {
+        Thread {
+            val s = try { OfflineMaps.fetchIndex() } catch (e: Exception) { OfflineMaps.states.ifEmpty { null } }
+            runOnUiThread {
+                if (s != null) then(s)
+                else if (!quiet) problem("Could not get the list of state maps", "Check the internet and try again.")
+            }
+        }.start()
+    }
+
+    private fun chooseMaps() {
+        if (mapsBusy) { toast("Maps are downloading…"); return }
+        withIndex(false) { all ->
+            val names = all.map { "${it.name} · ${"%.1f".format(it.size / 1e6)} MB" }.toTypedArray()
+            val checked = BooleanArray(all.size) { OfflineMaps.isDownloaded(all[it].code) }
+            AlertDialog.Builder(this).setTitle("State maps (✓ = on this device)")
+                .setMultiChoiceItems(names, checked) { _, i, on -> checked[i] = on }
+                .setPositiveButton("Save") { _, _ ->
+                    all.forEachIndexed { i, st -> if (!checked[i] && OfflineMaps.isDownloaded(st.code)) OfflineMaps.delete(st.code) }
+                    refreshMapsStatus()
+                    downloadMaps(all.filterIndexed { i, st -> checked[i] && !OfflineMaps.isDownloaded(st.code) }, quiet = false)
+                }
+                .setNegativeButton("Cancel", null).show()
+        }
+    }
+
+    private fun downloadAllMaps() {
+        if (mapsBusy) { toast("Maps are downloading…"); return }
+        withIndex(false) { all ->
+            val todo = all.filter { !OfflineMaps.isDownloaded(it.code) }
+            if (todo.isEmpty()) { toast("All states are already on this device"); refreshMapsStatus(); return@withIndex }
+            AlertDialog.Builder(this).setTitle("Download ${todo.size} state maps?")
+                .setMessage("About ${"%.0f".format(todo.sumOf { it.size } / 1e6)} MB. Better on Wi-Fi.")
+                .setPositiveButton("Download") { _, _ -> downloadMaps(todo, quiet = false) }
+                .setNegativeButton("Cancel", null).show()
+        }
+    }
+
+    private fun downloadMaps(list: List<OfflineMaps.State>, quiet: Boolean) {
+        if (list.isEmpty() || mapsBusy) return
+        mapsBusy = true
+        Thread {
+            var ok = 0; var err: String? = null
+            for ((n, st) in list.withIndex()) {
+                try {
+                    var last = 0L
+                    OfflineMaps.download(st) { done, total ->
+                        val now = System.currentTimeMillis()
+                        if (now - last > 300) { last = now; runOnUiThread { mapsStatus.text = "Downloading ${st.name} (${n + 1} of ${list.size})… ${done * 100 / maxOf(total, 1L)}%" } }
+                    }
+                    ok++
+                } catch (e: Exception) { err = e.message ?: e.javaClass.simpleName }
+            }
+            runOnUiThread {
+                mapsBusy = false; refreshMapsStatus(); map.invalidate()
+                if (err != null && !quiet) problem("Some maps did not download", "$err\n\nCheck the internet and try again.")
+                else if (ok > 0) toast(if (list.size == 1) "Road map of ${list[0].name} is ready" else "$ok state maps are ready")
+            }
+        }.start()
+    }
+
+    /** A loaded permit brings its state's road map (downloaded once, quietly). */
+    private fun autoMaps(rf: RouteFile) {
+        val code = rf.info.stateCode.trim().uppercase()
+        val first = rf.steps.firstOrNull()
+        withIndex(true) { all ->
+            val st = all.firstOrNull { it.code == code }
+                ?: first?.let { p -> all.filter { it.contains(p.lat, p.lon) }.minByOrNull { (it.bbox[2] - it.bbox[0]).toLong() * (it.bbox[3] - it.bbox[1]) } }
+            if (st != null && !OfflineMaps.isDownloaded(st.code)) downloadMaps(listOf(st), quiet = true)
+        }
     }
 
     // ---------- permit tab ----------
