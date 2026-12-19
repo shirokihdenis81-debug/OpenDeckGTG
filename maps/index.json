@@ -1,0 +1,722 @@
+{
+"format": "osl-roads-index",
+"v": 1,
+"data": "OpenStreetMap 2026-12-14 (ODbL)",
+"classes": "motorway..tertiary + links",
+"states": [
+{
+"code": "AK",
+"name": "Alaska",
+"file": "maps/AK.bin.gz",
+"size": 221358,
+"ways": 8717,
+"points": 64520,
+"bbox": [
+5182975,
+-17670078,
+7135675,
+-13001690
+]
+},
+{
+"code": "AL",
+"name": "Alabama",
+"file": "maps/AL.bin.gz",
+"size": 1153823,
+"ways": 58837,
+"points": 317891,
+"bbox": [
+3022917,
+-8858135,
+3516985,
+-8494767
+]
+},
+{
+"code": "AR",
+"name": "Arkansas",
+"file": "maps/AR.bin.gz",
+"size": 898350,
+"ways": 37914,
+"points": 263837,
+"bbox": [
+3291774,
+-9461776,
+3652823,
+-8973302
+]
+},
+{
+"code": "AZ",
+"name": "Arizona",
+"file": "maps/AZ.bin.gz",
+"size": 1470382,
+"ways": 115853,
+"points": 385185,
+"bbox": [
+3132396,
+-11479727,
+3706458,
+-10872898
+]
+},
+{
+"code": "CA",
+"name": "California",
+"file": "maps/CA.bin.gz",
+"size": 6514972,
+"ways": 517797,
+"points": 1666255,
+"bbox": [
+3254116,
+-12440272,
+4206477,
+-11413485
+]
+},
+{
+"code": "CO",
+"name": "Colorado",
+"file": "maps/CO.bin.gz",
+"size": 1682450,
+"ways": 112925,
+"points": 458413,
+"bbox": [
+3691854,
+-10926579,
+4148993,
+-10176185
+]
+},
+{
+"code": "CT",
+"name": "Connecticut",
+"file": "maps/CT.bin.gz",
+"size": 537776,
+"ways": 33345,
+"points": 136801,
+"bbox": [
+4099265,
+-7371810,
+4207720,
+-7162687
+]
+},
+{
+"code": "DC",
+"name": "District of Columbia",
+"file": "maps/DC.bin.gz",
+"size": 83538,
+"ways": 8997,
+"points": 20930,
+"bbox": [
+3879242,
+-7711669,
+3899282,
+-7690752
+]
+},
+{
+"code": "DE",
+"name": "Delaware",
+"file": "maps/DE.bin.gz",
+"size": 228238,
+"ways": 16228,
+"points": 56521,
+"bbox": [
+3840516,
+-7584810,
+3985507,
+-7505154
+]
+},
+{
+"code": "FL",
+"name": "Florida",
+"file": "maps/FL.bin.gz",
+"size": 3258413,
+"ways": 271922,
+"points": 771901,
+"bbox": [
+2454618,
+-8758266,
+3115154,
+-8003323
+]
+},
+{
+"code": "GA",
+"name": "Georgia",
+"file": "maps/GA.bin.gz",
+"size": 2458384,
+"ways": 153836,
+"points": 631082,
+"bbox": [
+3036212,
+-8582273,
+3501143,
+-8084129
+]
+},
+{
+"code": "HI",
+"name": "Hawaii",
+"file": "maps/HI.bin.gz",
+"size": 191818,
+"ways": 13263,
+"points": 51290,
+"bbox": [
+1901928,
+-15978316,
+2222368,
+-15483481
+]
+},
+{
+"code": "IA",
+"name": "Iowa",
+"file": "maps/IA.bin.gz",
+"size": 932618,
+"ways": 54740,
+"points": 237623,
+"bbox": [
+4038545,
+-9663275,
+4363773,
+-9015802
+]
+},
+{
+"code": "ID",
+"name": "Idaho",
+"file": "maps/ID.bin.gz",
+"size": 486460,
+"ways": 22525,
+"points": 143474,
+"bbox": [
+4184223,
+-11725000,
+4900057,
+-11098645
+]
+},
+{
+"code": "IL",
+"name": "Illinois",
+"file": "maps/IL.bin.gz",
+"size": 1767600,
+"ways": 139820,
+"points": 425641,
+"bbox": [
+3697244,
+-9150485,
+4256893,
+-8737791
+]
+},
+{
+"code": "IN",
+"name": "Indiana",
+"file": "maps/IN.bin.gz",
+"size": 1069065,
+"ways": 73417,
+"points": 269169,
+"bbox": [
+3777535,
+-8804010,
+4186432,
+-8469241
+]
+},
+{
+"code": "KS",
+"name": "Kansas",
+"file": "maps/KS.bin.gz",
+"size": 658209,
+"ways": 45659,
+"points": 163827,
+"bbox": [
+3688307,
+-10301119,
+4016540,
+-9454977
+]
+},
+{
+"code": "KY",
+"name": "Kentucky",
+"file": "maps/KY.bin.gz",
+"size": 1407022,
+"ways": 48563,
+"points": 433104,
+"bbox": [
+3644410,
+-8951038,
+3913403,
+-8204771
+]
+},
+{
+"code": "LA",
+"name": "Louisiana",
+"file": "maps/LA.bin.gz",
+"size": 841904,
+"ways": 46606,
+"points": 219946,
+"bbox": [
+2911483,
+-9413585,
+3313745,
+-8935251
+]
+},
+{
+"code": "MA",
+"name": "Massachusetts",
+"file": "maps/MA.bin.gz",
+"size": 1072070,
+"ways": 69624,
+"points": 274091,
+"bbox": [
+4124756,
+-7350826,
+4289611,
+-6993959
+]
+},
+{
+"code": "MD",
+"name": "Maryland",
+"file": "maps/MD.bin.gz",
+"size": 1116166,
+"ways": 75461,
+"points": 278970,
+"bbox": [
+3795961,
+-7950954,
+3990312,
+-7505223
+]
+},
+{
+"code": "ME",
+"name": "Maine",
+"file": "maps/ME.bin.gz",
+"size": 382068,
+"ways": 16568,
+"points": 104497,
+"bbox": [
+4307913,
+-7107504,
+4736127,
+-6697862
+]
+},
+{
+"code": "MI",
+"name": "Michigan",
+"file": "maps/MI.bin.gz",
+"size": 1466388,
+"ways": 104477,
+"points": 361047,
+"bbox": [
+4166782,
+-9041458,
+4747978,
+-8241340
+]
+},
+{
+"code": "MN",
+"name": "Minnesota",
+"file": "maps/MN.bin.gz",
+"size": 1651869,
+"ways": 102549,
+"points": 424294,
+"bbox": [
+4332038,
+-9724140,
+4935944,
+-8958506
+]
+},
+{
+"code": "MO",
+"name": "Missouri",
+"file": "maps/MO.bin.gz",
+"size": 1534728,
+"ways": 79737,
+"points": 430678,
+"bbox": [
+3594892,
+-9573548,
+4075589,
+-8912315
+]
+},
+{
+"code": "MS",
+"name": "Mississippi",
+"file": "maps/MS.bin.gz",
+"size": 816225,
+"ways": 38279,
+"points": 227792,
+"bbox": [
+3023491,
+-9154794,
+3505189,
+-8810086
+]
+},
+{
+"code": "MT",
+"name": "Montana",
+"file": "maps/MT.bin.gz",
+"size": 444279,
+"ways": 17278,
+"points": 127100,
+"bbox": [
+4455462,
+-11617472,
+4902834,
+-10381397
+]
+},
+{
+"code": "NC",
+"name": "North Carolina",
+"file": "maps/NC.bin.gz",
+"size": 2399074,
+"ways": 132453,
+"points": 646007,
+"bbox": [
+3386875,
+-8437487,
+3666548,
+-7546632
+]
+},
+{
+"code": "ND",
+"name": "North Dakota",
+"file": "maps/ND.bin.gz",
+"size": 324024,
+"ways": 17165,
+"points": 85981,
+"bbox": [
+4557837,
+-10420948,
+4903012,
+-9656636
+]
+},
+{
+"code": "NE",
+"name": "Nebraska",
+"file": "maps/NE.bin.gz",
+"size": 584444,
+"ways": 35852,
+"points": 153759,
+"bbox": [
+3976562,
+-10415978,
+4318855,
+-9533135
+]
+},
+{
+"code": "NH",
+"name": "New Hampshire",
+"file": "maps/NH.bin.gz",
+"size": 344529,
+"ways": 18262,
+"points": 92833,
+"bbox": [
+4267459,
+-7255443,
+4525287,
+-7071479
+]
+},
+{
+"code": "NJ",
+"name": "New Jersey",
+"file": "maps/NJ.bin.gz",
+"size": 1238725,
+"ways": 91752,
+"points": 285567,
+"bbox": [
+3893008,
+-7554932,
+4136996,
+-7391162
+]
+},
+{
+"code": "NM",
+"name": "New Mexico",
+"file": "maps/NM.bin.gz",
+"size": 660477,
+"ways": 30076,
+"points": 189037,
+"bbox": [
+3133333,
+-10919280,
+3709992,
+-10275929
+]
+},
+{
+"code": "NV",
+"name": "Nevada",
+"file": "maps/NV.bin.gz",
+"size": 632765,
+"ways": 49505,
+"points": 162657,
+"bbox": [
+3494223,
+-12015261,
+4217455,
+-11392993
+]
+},
+{
+"code": "NY",
+"name": "New York",
+"file": "maps/NY.bin.gz",
+"size": 2497118,
+"ways": 152926,
+"points": 632953,
+"bbox": [
+4050279,
+-7980452,
+4501157,
+-7185862
+]
+},
+{
+"code": "OH",
+"name": "Ohio",
+"file": "maps/OH.bin.gz",
+"size": 2269976,
+"ways": 139783,
+"points": 579023,
+"bbox": [
+3840447,
+-8500385,
+4196148,
+-8042958
+]
+},
+{
+"code": "OK",
+"name": "Oklahoma",
+"file": "maps/OK.bin.gz",
+"size": 1179127,
+"ways": 104392,
+"points": 289325,
+"bbox": [
+3366330,
+-10335448,
+3717008,
+-9420124
+]
+},
+{
+"code": "OR",
+"name": "Oregon",
+"file": "maps/OR.bin.gz",
+"size": 1434732,
+"ways": 67198,
+"points": 429817,
+"bbox": [
+4154018,
+-12455743,
+4623486,
+-11666388
+]
+},
+{
+"code": "PA",
+"name": "Pennsylvania",
+"file": "maps/PA.bin.gz",
+"size": 2618218,
+"ways": 148988,
+"points": 687591,
+"bbox": [
+3966354,
+-8057495,
+4228118,
+-7469524
+]
+},
+{
+"code": "RI",
+"name": "Rhode Island",
+"file": "maps/RI.bin.gz",
+"size": 164597,
+"ways": 10763,
+"points": 42465,
+"bbox": [
+4115089,
+-7185803,
+4202887,
+-7112244
+]
+},
+{
+"code": "SC",
+"name": "South Carolina",
+"file": "maps/SC.bin.gz",
+"size": 1057358,
+"ways": 54618,
+"points": 276006,
+"bbox": [
+3210344,
+-8330659,
+3522843,
+-7857824
+]
+},
+{
+"code": "SD",
+"name": "South Dakota",
+"file": "maps/SD.bin.gz",
+"size": 387878,
+"ways": 21124,
+"points": 102200,
+"bbox": [
+4248988,
+-10437473,
+4619254,
+-9626201
+]
+},
+{
+"code": "TN",
+"name": "Tennessee",
+"file": "maps/TN.bin.gz",
+"size": 1368041,
+"ways": 68060,
+"points": 381596,
+"bbox": [
+3485869,
+-9016817,
+3681791,
+-8161362
+]
+},
+{
+"code": "TX",
+"name": "Texas",
+"file": "maps/TX.bin.gz",
+"size": 5907108,
+"ways": 423353,
+"points": 1436133,
+"bbox": [
+2586028,
+-10665684,
+3668858,
+-9351877
+]
+},
+{
+"code": "UT",
+"name": "Utah",
+"file": "maps/UT.bin.gz",
+"size": 717885,
+"ways": 42455,
+"points": 198457,
+"bbox": [
+3693046,
+-11415705,
+4214521,
+-10875207
+]
+},
+{
+"code": "VA",
+"name": "Virginia",
+"file": "maps/VA.bin.gz",
+"size": 2321073,
+"ways": 119046,
+"points": 647587,
+"bbox": [
+3646306,
+-8366199,
+3944517,
+-7534381
+]
+},
+{
+"code": "VT",
+"name": "Vermont",
+"file": "maps/VT.bin.gz",
+"size": 251021,
+"ways": 10216,
+"points": 72762,
+"bbox": [
+4266407,
+-7342320,
+4502828,
+-7146637
+]
+},
+{
+"code": "WA",
+"name": "Washington",
+"file": "maps/WA.bin.gz",
+"size": 1518811,
+"ways": 96317,
+"points": 403875,
+"bbox": [
+4555943,
+-12472280,
+4900293,
+-11695143
+]
+},
+{
+"code": "WI",
+"name": "Wisconsin",
+"file": "maps/WI.bin.gz",
+"size": 1547817,
+"ways": 99349,
+"points": 398278,
+"bbox": [
+4242898,
+-9287577,
+4691797,
+-8685849
+]
+},
+{
+"code": "WV",
+"name": "West Virginia",
+"file": "maps/WV.bin.gz",
+"size": 806957,
+"ways": 23008,
+"points": 268720,
+"bbox": [
+3714301,
+-8261620,
+4062359,
+-7771716
+]
+},
+{
+"code": "WY",
+"name": "Wyoming",
+"file": "maps/WY.bin.gz",
+"size": 344207,
+"ways": 11301,
+"points": 102337,
+"bbox": [
+4059365,
+-11115843,
+4503270,
+-10337580
+]
+}
+]
+}
