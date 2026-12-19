@@ -3,6 +3,7 @@ import { readPdf, parsePermit, isCaution } from './parse.js';
 import { loadState, roadIds } from './roads.js';
 import { Tracer, routeLineSteps } from './trace.js';
 import { claudeRoute } from './claude.js';
+import { geocode, looksLikeAddress } from './geocode.js';
 import { STATE_NAMES, neighborOf } from './states.js';
 
 
@@ -60,6 +61,7 @@ export async function processPermit(buf, { mapsDir, apiKey, log = () => {} }) {
       if (d && d.pair && d.pair.length === 2) last.pair = d.pair; else if (d && d.border) { last.border = true; last.nb = neighborOf(fd, code) }
     }
     if (steps.length < 2) throw new UserError(`Пермит ${p.state} ${p.permit_no} прочитан, но маршрут в нём не нашёлся.` + (apiKey ? '' : ' Для таких пермитов боту нужен ключ Claude API (см. инструкцию).'));
+    await addressEnds(text, steps, mode, code, notes, log);
     // (UT "Utah Miles" does not match the route length on the test permits, so it is not used to walk to an address finish)
     res = tr.place(steps, mode, code);
   }
@@ -86,6 +88,38 @@ export async function processPermit(buf, { mapsDir, apiKey, log = () => {} }) {
 
 // states whose permits give the route only as a line of road names
 const TEXT_ROUTE = new Set(['AR', 'CA', 'CT', 'IA', 'MI', 'MO', 'NE', 'UT', 'WI']);
+
+/** A route that starts or ends at a street address: find the address on the map (free geocoder) and pin that end there. */
+async function addressEnds(text, steps, mode, code, notes, log) {
+  const pick = list => list.map(x => String(x || '').replace(/\s+/g, ' ').trim()).find(looksLikeAddress) || '';
+  const g1 = re => (text.match(re) || [])[1];
+  // two-column header (UT "From: 1391 JUDSON RD,   To: 353 S SHEEP LN B," with the city a few lines lower)
+  const col = (re, side) => {
+    const m = text.match(re); if (!m) return '';
+    const a = m[1].trim(); if (!/,$/.test(a)) return a;
+    const after = text.slice(m.index + m[0].length).split('\n').slice(1, 5).join('\n');
+    const cities = [...after.matchAll(/([A-Z][A-Z .'-]+,\s*[A-Z]{2}\s+\d{5})/g)].map(x => x[1].trim());
+    const city = side === 'left' ? cities[0] : cities[cities.length - 1];
+    return city ? a + ' ' + city : a;
+  };
+  const first = steps[0], last = steps[steps.length - 1];
+  const start = pick([g1(/ORIGIN:\s*(.+?)(?:\s{3,}|$)/im), g1(/Origin:\s*(.+?)(?:\s{3,}|$)/m), col(/\bFrom:\s*(.+?)(?:\s{3,}|$)/m, 'left'), (first.text.match(/ at (.+)$/) || [])[1]]);
+  const end = pick([g1(/Final Destination:\s*(.+?)(?:\s{3,}|$)/m), g1(/DESTINATION:\s*(.+?)(?:\s{3,}|$)/im), col(/\bTo:\s*(.+?)(?:\s{3,}|$)/m, 'right'), (last.text.match(/ at (.+)$/) || [])[1]]);
+  const pin = async (addr, step, label) => {
+    log('geocode ' + addr);
+    const p = await geocode(addr, code);
+    if (!p) { notes.push(`Не нашёл на карте адрес ${label}: ${addr}.`); return false }
+    Object.assign(step, { lat: p.lat, lon: p.lon, exact: true });
+    return true;
+  };
+  if (start && !first.border && !first.pair && !isFinite(first.lat)) {
+    if (mode === 'before' && !/^Start/i.test(first.text)) {
+      const s0 = { road: first.road, text: 'Start at ' + start, cum: 0 };
+      if (await pin(start, s0, 'начала')) steps.unshift(s0);
+    } else await pin(start, first, 'начала');
+  }
+  if (end && !last.border && !last.pair && !isFinite(last.lat)) await pin(end, last, 'финиша');
+}
 
 export class UserError extends Error {}
 

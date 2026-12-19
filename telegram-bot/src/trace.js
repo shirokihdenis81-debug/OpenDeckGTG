@@ -210,7 +210,7 @@ export class Tracer {
         else {
           const rd = [a, b, own].filter(x => x && map.has(x));
           let x = rd.length ? g.nearestNode(hint[0], hint[1], s.exact ? 2 : 8, w => rd.some(id => this.wayHas(w, id))) : -1;
-          if (x < 0) x = g.nearestNode(hint[0], hint[1], s.exact ? 1 : 3);
+          if (x < 0) x = g.nearestNode(hint[0], hint[1], 3);
           c = x >= 0 ? [x] : [];
         }
       }
