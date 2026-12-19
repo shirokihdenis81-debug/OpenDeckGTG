@@ -68,8 +68,8 @@ class RouteMapView @JvmOverloads constructor(ctx: Context, attrs: AttributeSet? 
     /** navigation running: keep the truck centred at a fixed zoom */
     var navMode = false
     private var lastTouch = 0L
-    /** maneuver badges on the map (off: they only got in the way) */
-    var showPoints = false
+    /** route points from the planner on the map: numbers, and "!" triangles where to watch the signs */
+    var showPoints = true
 
     // view transform: screen = (map - origin) * scale
     private var scale = 1f
@@ -257,19 +257,30 @@ class RouteMapView @JvmOverloads constructor(ctx: Context, attrs: AttributeSet? 
                 }
             }
         }
-        // maneuver points: round badge with the maneuver arrow, green = ahead, grey = done
+        // route points from the planner, drawn like the planner: numbered circles (green start, red finish),
+        // a yellow triangle with "!" where the driver must watch the signs (detour, local road, construction)
         if (showPoints) for ((i, p) in pts.withIndex()) {
             if (!vis.contains(p.x, p.y)) continue
             val s = steps[i]; val x = sx(p.x); val y = sy(p.y)
             val isNext = i == nextIndex
             val done = nextIndex >= 0 && i < nextIndex
-            val r = (if (isNext) 17f else 12f) * dp
-            pFill.color = if (done) 0xFF9AA2AB.toInt() else 0xFF2E8B57.toInt()
-            c.drawCircle(x, y, r, pFill)
-            pRing.color = when { isNext -> 0xFF16181B.toInt(); s.caution && !done -> 0xFFFFCC00.toInt(); else -> Color.WHITE }
-            pRing.strokeWidth = (if (isNext || s.caution) 3f else 2f) * dp
-            c.drawCircle(x, y, r, pRing)
-            TurnArrow.draw(c, s.turn.ifBlank { Roads.turnFromText(s.text) }, x, y, r, Color.WHITE)
+            val end = i == 0 || i == pts.size - 1
+            val r = (if (isNext) 14f else 10f) * dp
+            if (s.caution && !end) {
+                val tri = Path().apply { moveTo(x, y - r * 1.5f); lineTo(x + r * 1.45f, y + r); lineTo(x - r * 1.45f, y + r); close() }
+                pFill.color = if (done) 0xFFD9D2A0.toInt() else 0xFFFFCC00.toInt(); c.drawPath(tri, pFill)
+                pRing.color = if (isNext) 0xFF16181B.toInt() else 0xFF111111.toInt(); pRing.strokeWidth = (if (isNext) 2.5f else 1.5f) * dp
+                pRing.strokeJoin = Paint.Join.ROUND; c.drawPath(tri, pRing)
+                pNum.color = 0xFF111111.toInt(); pNum.textSize = r * 1.35f
+                c.drawText("!", x, y + r * 0.72f, pNum)
+            } else {
+                pFill.color = when { done -> 0xFF9AA2AB.toInt(); i == 0 -> 0xFF2E8B57.toInt(); i == pts.size - 1 -> 0xFFC8102E.toInt(); else -> 0xFF7B2CBF.toInt() }
+                c.drawCircle(x, y, r, pFill)
+                pRing.color = if (isNext) 0xFF16181B.toInt() else Color.WHITE; pRing.strokeWidth = (if (isNext) 3f else 2f) * dp
+                c.drawCircle(x, y, r, pRing)
+                pNum.color = Color.WHITE; pNum.textSize = (if (i >= 9) 9.5f else 11f) * dp * (if (isNext) 1.25f else 1f)
+                c.drawText("${i + 1}", x, y + pNum.textSize * 0.36f, pNum)
+            }
         }
         me?.let {
             val x = sx(it.x); val y = sy(it.y)
