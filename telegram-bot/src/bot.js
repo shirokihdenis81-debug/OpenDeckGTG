@@ -8,7 +8,10 @@ import { processPermit, UserError } from './permit.js';
 
 const VERSION = '1.0.0';
 const compiled = !/^(node|bun)(\.exe)?$/i.test(path.basename(process.execPath));
-const HOME = compiled ? path.dirname(process.execPath) : path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Z]:)/, '$1')), '..');
+import { fileURLToPath } from 'url';
+const SCRIPT = compiled ? process.execPath : fileURLToPath(import.meta.url);
+// the bot's folder: next to the .exe, next to the one-file bot.mjs, or the project folder (src/bot.js)
+const HOME = compiled ? path.dirname(process.execPath) : (path.basename(path.dirname(SCRIPT)) === 'src' ? path.resolve(path.dirname(SCRIPT), '..') : path.dirname(SCRIPT));
 const CONFIG = path.join(HOME, 'config.json');
 const MAPS = path.join(HOME, 'maps-cache');
 const LOG = path.join(HOME, 'bot.log');
@@ -64,13 +67,13 @@ async function setup(cfg) {
     const k = await ask('Ключ Claude API для пермитов AR, CT, MO, PA, WI (начинается с sk-ant-).\nЕсли ключа нет, просто нажми Enter:\n> ');
     cfg.claude_key = k.startsWith('sk-ant-') ? k : '';
   }
-  if (process.platform === 'win32' && compiled && cfg.autostart === undefined) {
+  if (process.platform === 'win32' && cfg.autostart === undefined) {
     const a = await ask('Запускать бота сам при включении компьютера? (Д/н): ');
     cfg.autostart = !/^[нn]/i.test(a);
     if (cfg.autostart) {
       try {
         const dir = path.join(process.env.APPDATA || path.join(os.homedir(), 'AppData', 'Roaming'), 'Microsoft', 'Windows', 'Start Menu', 'Programs', 'Startup');
-        fs.writeFileSync(path.join(dir, 'OSL-Bot.bat'), `@echo off\r\ncd /d "${HOME}"\r\nstart "OSL bot" /min "${process.execPath}"\r\n`);
+        fs.writeFileSync(path.join(dir, 'OSL-Bot.bat'), `@echo off\r\ncd /d "${HOME}"\r\nstart "OSL bot" /min ${compiled ? `"${process.execPath}"` : `"${process.execPath}" "${SCRIPT}"`}\r\n`);
         console.log('Готово: бот будет запускаться сам.\n');
       } catch (e) { console.log('Не получилось добавить в автозапуск: ' + e.message + '\n') }
     }
