@@ -57,6 +57,12 @@ class MainActivity : AppCompatActivity() {
     private lateinit var pTitle: TextView
     private lateinit var pMeta: TextView
     private lateinit var pRules: TextView
+    private lateinit var stateCard: View
+    private lateinit var pStateTitle: TextView
+    private lateinit var pState: TextView
+    private lateinit var pHoliday: TextView
+    private var stateReq: StateRules.Result? = null
+    private val stateRulesJson by lazy { try { assets.open("state_rules.json").bufferedReader().use { it.readText() } } catch (e: Exception) { "{}" } }
     private lateinit var pWarn: TextView
     private lateinit var navPane: View
     private lateinit var permitPane: View
@@ -95,7 +101,7 @@ class MainActivity : AppCompatActivity() {
         map = findViewById(R.id.map); list = findViewById(R.id.list)
         mph = findViewById(R.id.mph); seek = findViewById(R.id.seek); json = findViewById(R.id.json)
         snapStatus = findViewById(R.id.snapStatus); snapBtn = findViewById(R.id.snap); always = findViewById(R.id.always)
-        pTitle = findViewById(R.id.pTitle); pMeta = findViewById(R.id.pMeta); pRules = findViewById(R.id.pRules); pWarn = findViewById(R.id.pWarn)
+        pTitle = findViewById(R.id.pTitle); pMeta = findViewById(R.id.pMeta); pRules = findViewById(R.id.pRules); stateCard = findViewById(R.id.stateCard); pStateTitle = findViewById(R.id.pStateTitle); pState = findViewById(R.id.pState); pHoliday = findViewById(R.id.pHoliday); pWarn = findViewById(R.id.pWarn)
         navPane = findViewById(R.id.split); permitPane = findViewById(R.id.permitPane)
         tabNav = findViewById(R.id.tabNav); tabPermit = findViewById(R.id.tabPermit)
         list.adapter = adapter
@@ -429,13 +435,28 @@ class MainActivity : AppCompatActivity() {
         ).joinToString("\n")
         pRules.text = if (i.rules.isEmpty()) "No rules in this file. Download the .osl file from the planner to get them."
                       else i.rules.joinToString("\n") { "•  $it" }
+        val req = try { StateRules.forPermit(stateRulesJson, i) } catch (e: Exception) { null }
+        stateReq = req
+        stateCard.visibility = if (req == null || req.isEmpty) View.GONE else View.VISIBLE
+        if (req != null && !req.isEmpty) {
+            pStateTitle.text = req.title.ifBlank { "${i.state.ifBlank { "State" }} requirements" }
+            pHoliday.visibility = if (req.holidays.isEmpty()) View.GONE else View.VISIBLE
+            pHoliday.text = req.holidays.joinToString("\n") { "⚠  $it" }
+            pState.visibility = if (req.general.isEmpty()) View.GONE else View.VISIBLE
+            pState.text = req.general.joinToString("\n") { "•  $it" }
+        }
     }
 
     private fun readRules() {
         val i = route?.info ?: run { toast("Load a permit first"); return }
-        if (i.rules.isEmpty()) { toast("No rules in this permit file"); return }
-        val text = "Permit rules for ${i.state.ifBlank { "this state" }}. " +
-            i.rules.mapIndexed { n, r -> "Rule ${n + 1}. $r" }.joinToString(" ")
+        val req = stateReq
+        if (i.rules.isEmpty() && (req == null || req.isEmpty)) { toast("No rules in this permit file"); return }
+        val state = i.state.ifBlank { "this state" }
+        val text = listOfNotNull(
+            if (i.rules.isEmpty()) null else "Permit rules for $state. " + i.rules.mapIndexed { n, r -> "Rule ${n + 1}. $r" }.joinToString(" "),
+            req?.holidays?.takeIf { it.isNotEmpty() }?.let { "Holiday restrictions. " + it.joinToString(" ") },
+            req?.general?.takeIf { it.isNotEmpty() }?.let { "General requirements for $state. " + it.joinToString(" ") }
+        ).joinToString(" ").replace("½", "half an")
         val t = tts
         if (t != null && ttsReady) { t.speak(text, TextToSpeech.QUEUE_FLUSH, null, "rules"); return }
         tts = TextToSpeech(this) { st ->

@@ -1,0 +1,966 @@
+{
+ "format": "osl-state-rules",
+ "version": 1,
+ "general": {
+  "IL": {
+   "title": "Illinois general provisions (IDOT form OPER 993, rev. 11/24/2026)",
+   "rules": [
+    {
+     "group": "hours",
+     "over": {
+      "w": 192,
+      "h": 204
+     },
+     "text": "Travel hours: 9:00 AM to 3:00 PM, Monday to Friday only. No Saturday or Sunday travel."
+    },
+    {
+     "group": "hours",
+     "over": {
+      "l": 2400
+     },
+     "text": "Travel hours: ½ hour before sunrise to ½ hour after sunset, Monday to Friday. No Saturday or Sunday travel."
+    },
+    {
+     "group": "hours",
+     "over": {
+      "w": 174,
+      "h": 180
+     },
+     "text": "Travel hours: ½ hour before sunrise to ½ hour after sunset Monday to Friday, Saturday until noon. No Sunday travel."
+    },
+    {
+     "group": "hours",
+     "over": {
+      "w": 144,
+      "h": 162
+     },
+     "text": "Travel hours: ½ hour before sunrise to ½ hour after sunset, 7 days a week."
+    },
+    {
+     "group": "hours",
+     "upTo": {
+      "w": 102,
+      "h": 162
+     },
+     "text": "Legal size, overweight only: travel 24 hours, 7 days a week."
+    },
+    {
+     "group": "hours",
+     "text": "Travel 24 hours, 7 days a week. At night (½ hour after sunset to ½ hour before sunrise) one civilian escort is required, and check the nighttime lane and ramp closure reports on ITAP before you go."
+    },
+    {
+     "over": {
+      "w": 174
+     },
+     "upTo": {
+      "w": 192
+     },
+     "text": "Over 14 ft 6 in wide: in Cook, DuPage, Lake, Kane, Madison, McHenry, Monroe, St. Clair and Will counties travel only 9:00 AM to 3:00 PM, Monday to Friday."
+    },
+    {
+     "group": "escort",
+     "over": {
+      "w": 216,
+      "h": 216,
+      "l": 2400
+     },
+     "text": "Illinois State Police escort required: book it with the ISP Central Office, 217-782-6527, at least 24 working hours before the move."
+    },
+    {
+     "group": "escort",
+     "over": {
+      "w": 192,
+      "h": 216,
+      "l": 1740
+     },
+     "text": "Three civilian escorts required."
+    },
+    {
+     "group": "escort",
+     "over": {
+      "w": 174,
+      "h": 174,
+      "l": 1320
+     },
+     "count": 2,
+     "text": "Two civilian escorts required, one in front and one behind."
+    },
+    {
+     "group": "escort",
+     "over": {
+      "w": 174,
+      "h": 174,
+      "l": 1320
+     },
+     "text": "One civilian escort required."
+    },
+    {
+     "text": "Carry this permit and form OPER 993 in the truck, on paper or on a phone."
+    },
+    {
+     "text": "Amber flashing or rotating light on at all times. If the load hides it from behind, add one at the rear."
+    },
+    {
+     "over": {
+      "w": 120,
+      "h": 174,
+      "l": 900
+     },
+     "text": "OVERSIZE LOAD signs on the front and the rear."
+    },
+    {
+     "text": "Red or orange fluorescent flags, at least 18 in square, on all corners and protruding parts of the load."
+    },
+    {
+     "over": {
+      "l": 960
+     },
+     "text": "Over 80 ft long: two flashing amber lights, one over the cab and one within 10 ft of the rear of the load."
+    },
+    {
+     "group": "speed",
+     "upTo": {
+      "w": 120,
+      "h": 162,
+      "gw": 80000
+     },
+     "text": "Speed: the posted limit is allowed (legal weight and height, up to 10 ft wide)."
+    },
+    {
+     "group": "speed",
+     "text": "Speed: 5 mph below the posted limit, unless the permit's bridge restrictions say otherwise."
+    },
+    {
+     "text": "No travel on snow or ice, in poor visibility (rain, snow, fog, smog), or when the National Weather Service has a severe weather advisory on the route. Road conditions: gettingaroundillinois.com."
+    },
+    {
+     "text": "You may leave the route up to 1 mile on a state highway for fuel, repairs, food, rest, a weigh station or to get back after a wrong turn, without crossing structures or posted weight limits."
+    },
+    {
+     "text": "No convoys, unless the Permit Office allows it with an Illinois State Police escort."
+    },
+    {
+     "over": {
+      "w": 144,
+      "h": 162
+     },
+     "text": "Cook County: no expressways or interstates over 12 ft wide or 13 ft 6 in high, except I-80 from I-57 east to Indiana (with parts of I-94 and I-294), I-55 south of exit 277, I-57 south of US-6 (159th St) and I-290 north of I-294."
+    },
+    {
+     "text": "Chicago city streets (not expressways): call the City permit office, 312-744-4699. Cook County roads: 312-603-1670."
+    },
+    {
+     "text": "Illinois Tollway needs its own permit: iltolltruckpermit.com or 630-241-6800 ext. 4847. Local roads not kept by IDOT need the local authority's permission."
+    },
+    {
+     "over": {
+      "h": 162
+     },
+     "text": "Over 13 ft 6 in high: check every bridge, sign truss, signal arm, span wire and railroad crossing on the route before you go."
+    },
+    {
+     "over": {
+      "gw": 80000
+     },
+     "text": "Overweight: steer axle to first drive axle at least 8 ft 1 in, to the first trailer axle at least 18 ft 6 in, all axle spacings together at least 43 ft 6 in."
+    },
+    {
+     "over": {
+      "w": 120,
+      "h": 162,
+      "l": 1320,
+      "gw": 80000
+     },
+     "text": "Liability insurance of at least $500,000 per occurrence is required."
+    },
+    {
+     "text": "Holidays: oversize loads have extra holiday restrictions. Dates are in the announcements on ITAP (webapps.dot.illinois.gov/ITAP)."
+    }
+   ]
+  }
+ },
+ "holidays_source": "WCS Permits: Christmas and New Year's Day travel restrictions, 12/8/2026",
+ "holidays": [
+  {
+   "state": "AL",
+   "name": "Christmas 2026",
+   "from": "2026-12-24",
+   "to": "2026-12-28",
+   "text": "No travel from sunset 12/24 until sunrise 12/28 (subject to change)."
+  },
+  {
+   "state": "AL",
+   "name": "New Year 2027",
+   "from": "2026-12-31",
+   "to": "2027-01-02",
+   "text": "No travel from sunset 12/31 until sunrise 1/2 (subject to change)."
+  },
+  {
+   "state": "AR",
+   "name": "Christmas 2026",
+   "from": "2026-12-24",
+   "to": "2026-12-28",
+   "text": "No travel from sunset 12/24 until sunrise 12/28."
+  },
+  {
+   "state": "AR",
+   "name": "New Year 2027",
+   "from": "2026-12-31",
+   "to": "2027-01-04",
+   "text": "No travel from sunset 12/31 until sunrise 1/4."
+  },
+  {
+   "state": "AZ",
+   "name": "Christmas 2026",
+   "from": "2026-12-24",
+   "to": "2026-12-28",
+   "text": "Over 10 ft wide, 14 ft 6 in high, 120 ft long, 10 ft overhang or 250,000 lb: no travel from noon 12/24 until 30 min before sunrise 12/28 (3 AM if eligible for night travel).",
+   "over": {
+    "w": 120,
+    "h": 174,
+    "l": 1440,
+    "gw": 250000
+   }
+  },
+  {
+   "state": "AZ",
+   "name": "New Year 2027",
+   "from": "2026-12-31",
+   "to": "2027-01-04",
+   "text": "Over 10 ft wide, 14 ft 6 in high, 120 ft long, 10 ft overhang or 250,000 lb: no travel from noon 12/31 until 30 min before sunrise 1/4 (3 AM if eligible for night travel).",
+   "over": {
+    "w": 120,
+    "h": 174,
+    "l": 1440,
+    "gw": 250000
+   }
+  },
+  {
+   "state": "CA",
+   "name": "Christmas 2026",
+   "from": "2026-12-24",
+   "to": "2026-12-27",
+   "text": "Loads needing a pilot car: no travel 4 PM to midnight 12/24 and noon to midnight 12/25–12/27. No pilot car: no restrictions."
+  },
+  {
+   "state": "CA",
+   "name": "New Year 2027",
+   "from": "2026-12-31",
+   "to": "2027-01-03",
+   "text": "Loads needing a pilot car: no travel 4 PM to midnight 12/31 and noon to midnight 1/1–1/3. No pilot car: no restrictions."
+  },
+  {
+   "state": "CO",
+   "name": "Christmas 2026",
+   "from": "2026-12-24",
+   "to": "2026-12-25",
+   "text": "No holiday travel restrictions."
+  },
+  {
+   "state": "CO",
+   "name": "New Year 2027",
+   "from": "2026-12-31",
+   "to": "2027-01-01",
+   "text": "No holiday travel restrictions."
+  },
+  {
+   "state": "IA",
+   "name": "Christmas 2026",
+   "from": "2026-12-24",
+   "to": "2026-12-25",
+   "text": "No holiday travel restrictions."
+  },
+  {
+   "state": "IA",
+   "name": "New Year 2027",
+   "from": "2026-12-31",
+   "to": "2027-01-01",
+   "text": "No holiday travel restrictions."
+  },
+  {
+   "state": "KS",
+   "name": "Christmas 2026",
+   "from": "2026-12-24",
+   "to": "2026-12-25",
+   "text": "No holiday travel restrictions."
+  },
+  {
+   "state": "KS",
+   "name": "New Year 2027",
+   "from": "2026-12-31",
+   "to": "2027-01-01",
+   "text": "No holiday travel restrictions."
+  },
+  {
+   "state": "KY",
+   "name": "Christmas 2026",
+   "from": "2026-12-24",
+   "to": "2026-12-25",
+   "text": "No holiday travel restrictions."
+  },
+  {
+   "state": "KY",
+   "name": "New Year 2027",
+   "from": "2026-12-31",
+   "to": "2027-01-01",
+   "text": "No holiday travel restrictions."
+  },
+  {
+   "state": "LA",
+   "name": "Christmas 2026",
+   "from": "2026-12-24",
+   "to": "2026-12-25",
+   "text": "No holiday travel restrictions."
+  },
+  {
+   "state": "LA",
+   "name": "New Year 2027",
+   "from": "2026-12-31",
+   "to": "2027-01-01",
+   "text": "No holiday travel restrictions."
+  },
+  {
+   "state": "SD",
+   "name": "Christmas 2026",
+   "from": "2026-12-24",
+   "to": "2026-12-25",
+   "text": "No holiday travel restrictions."
+  },
+  {
+   "state": "SD",
+   "name": "New Year 2027",
+   "from": "2026-12-31",
+   "to": "2027-01-01",
+   "text": "No holiday travel restrictions."
+  },
+  {
+   "state": "CT",
+   "name": "Christmas 2026",
+   "from": "2026-12-24",
+   "to": "2026-12-26",
+   "text": "No travel from noon 12/24 until daylight 12/26."
+  },
+  {
+   "state": "CT",
+   "name": "New Year 2027",
+   "from": "2027-01-01",
+   "to": "2027-01-01",
+   "text": "No travel on 1/1."
+  },
+  {
+   "state": "DE",
+   "name": "Christmas 2026",
+   "from": "2026-12-24",
+   "to": "2026-12-26",
+   "text": "No travel from noon 12/24 through 9 AM 12/26."
+  },
+  {
+   "state": "DE",
+   "name": "New Year 2027",
+   "from": "2026-12-31",
+   "to": "2027-01-02",
+   "text": "No travel from noon 12/31 through 9 AM 1/2."
+  },
+  {
+   "state": "FL",
+   "name": "Christmas 2026",
+   "from": "2026-12-25",
+   "to": "2026-12-25",
+   "text": "Over 14 ft 6 in high, 80 ft long or 10 ft wide: no travel on 12/25.",
+   "over": {
+    "w": 120,
+    "h": 174,
+    "l": 960
+   }
+  },
+  {
+   "state": "FL",
+   "name": "New Year 2027",
+   "from": "2027-01-01",
+   "to": "2027-01-01",
+   "text": "Over 14 ft 6 in high, 80 ft long or 10 ft wide: no travel on 1/1.",
+   "over": {
+    "w": 120,
+    "h": 174,
+    "l": 960
+   }
+  },
+  {
+   "state": "GA",
+   "name": "Christmas 2026",
+   "from": "2026-12-25",
+   "to": "2026-12-25",
+   "text": "No travel on 12/25."
+  },
+  {
+   "state": "GA",
+   "name": "New Year 2027",
+   "from": "2027-01-01",
+   "to": "2027-01-01",
+   "text": "No travel on 1/1."
+  },
+  {
+   "state": "OK",
+   "name": "Christmas 2026",
+   "from": "2026-12-25",
+   "to": "2026-12-25",
+   "text": "No travel on 12/25."
+  },
+  {
+   "state": "OK",
+   "name": "New Year 2027",
+   "from": "2027-01-01",
+   "to": "2027-01-01",
+   "text": "No travel on 1/1."
+  },
+  {
+   "state": "SC",
+   "name": "Christmas 2026",
+   "from": "2026-12-25",
+   "to": "2026-12-25",
+   "text": "No travel on 12/25."
+  },
+  {
+   "state": "SC",
+   "name": "New Year 2027",
+   "from": "2027-01-01",
+   "to": "2027-01-01",
+   "text": "No travel on 1/1."
+  },
+  {
+   "state": "NH",
+   "name": "Christmas 2026",
+   "from": "2026-12-25",
+   "to": "2026-12-25",
+   "text": "No travel on 12/25."
+  },
+  {
+   "state": "NH",
+   "name": "New Year 2027",
+   "from": "2027-01-01",
+   "to": "2027-01-01",
+   "text": "No travel on 1/1."
+  },
+  {
+   "state": "NJ",
+   "name": "Christmas 2026",
+   "from": "2026-12-25",
+   "to": "2026-12-25",
+   "text": "No travel on 12/25."
+  },
+  {
+   "state": "NJ",
+   "name": "New Year 2027",
+   "from": "2027-01-01",
+   "to": "2027-01-01",
+   "text": "No travel on 1/1."
+  },
+  {
+   "state": "ID",
+   "name": "Christmas 2026",
+   "from": "2026-12-24",
+   "to": "2026-12-26",
+   "text": "No travel from sunset 12/24 until sunrise 12/26."
+  },
+  {
+   "state": "ID",
+   "name": "New Year 2027",
+   "from": "2026-12-31",
+   "to": "2027-01-02",
+   "text": "No travel from sunset 12/31 until sunrise 1/2."
+  },
+  {
+   "state": "IL",
+   "name": "Christmas 2026",
+   "from": "2026-12-24",
+   "to": "2026-12-26",
+   "text": "No travel from noon 12/24 until sunrise 12/26."
+  },
+  {
+   "state": "IL",
+   "name": "New Year 2027",
+   "from": "2026-12-31",
+   "to": "2027-01-02",
+   "text": "No travel from noon 12/31 until sunrise 1/2."
+  },
+  {
+   "state": "NE",
+   "name": "Christmas 2026",
+   "from": "2026-12-24",
+   "to": "2026-12-26",
+   "text": "No travel from noon 12/24 until sunrise 12/26."
+  },
+  {
+   "state": "NE",
+   "name": "New Year 2027",
+   "from": "2026-12-31",
+   "to": "2027-01-02",
+   "text": "No travel from noon 12/31 until sunrise 1/2."
+  },
+  {
+   "state": "WA",
+   "name": "Christmas 2026",
+   "from": "2026-12-24",
+   "to": "2026-12-26",
+   "text": "No travel from noon 12/24 until sunrise 12/26."
+  },
+  {
+   "state": "WA",
+   "name": "New Year 2027",
+   "from": "2026-12-31",
+   "to": "2027-01-02",
+   "text": "No travel from noon 12/31 until sunrise 1/2."
+  },
+  {
+   "state": "MS",
+   "name": "Christmas 2026",
+   "from": "2026-12-24",
+   "to": "2026-12-26",
+   "text": "No travel from noon 12/24 until sunrise 12/26."
+  },
+  {
+   "state": "MS",
+   "name": "New Year 2027",
+   "from": "2026-12-31",
+   "to": "2027-01-02",
+   "text": "No travel from noon 12/31 until sunrise 1/2."
+  },
+  {
+   "state": "DC",
+   "name": "Christmas 2026",
+   "from": "2026-12-24",
+   "to": "2026-12-26",
+   "text": "No travel from noon 12/24 until sunrise 12/26."
+  },
+  {
+   "state": "DC",
+   "name": "New Year 2027",
+   "from": "2026-12-31",
+   "to": "2027-01-02",
+   "text": "No travel from noon 12/31 until sunrise 1/2."
+  },
+  {
+   "state": "IN",
+   "name": "Christmas 2026",
+   "from": "2026-12-24",
+   "to": "2026-12-26",
+   "text": "No travel from noon 12/24 until sunrise 12/26 (overweight commodity permits may travel)."
+  },
+  {
+   "state": "IN",
+   "name": "New Year 2027",
+   "from": "2026-12-31",
+   "to": "2027-01-02",
+   "text": "No travel from noon 12/31 until sunrise 1/2 (overweight commodity permits may travel)."
+  },
+  {
+   "state": "MA",
+   "name": "Christmas 2026",
+   "from": "2026-12-24",
+   "to": "2026-12-26",
+   "text": "No travel from noon 12/24 until noon 12/26."
+  },
+  {
+   "state": "MA",
+   "name": "New Year 2027",
+   "from": "2026-12-31",
+   "to": "2027-01-02",
+   "text": "No travel from noon 12/31 until noon 1/2."
+  },
+  {
+   "state": "MD",
+   "name": "Christmas 2026",
+   "from": "2026-12-24",
+   "to": "2026-12-26",
+   "text": "No travel from noon 12/24 until 9 AM 12/26 (containerized cargo: no travel from 9 PM 12/24 through 4 AM)."
+  },
+  {
+   "state": "MD",
+   "name": "New Year 2027",
+   "from": "2026-12-31",
+   "to": "2027-01-02",
+   "text": "No travel from noon 12/31 until 9 AM 1/2 (containerized cargo: no travel from 9 PM 12/31 through 4 AM)."
+  },
+  {
+   "state": "MD",
+   "name": "Christmas 2026",
+   "from": "2026-12-24",
+   "to": "2026-12-28",
+   "text": "Baltimore: No travel from noon 12/24 until 9 AM 12/28."
+  },
+  {
+   "state": "MD",
+   "name": "New Year 2027",
+   "from": "2026-12-31",
+   "to": "2027-01-04",
+   "text": "Baltimore: No travel from noon 12/31 until 9 AM 1/4."
+  },
+  {
+   "state": "MI",
+   "name": "Christmas 2026",
+   "from": "2026-12-24",
+   "to": "2026-12-28",
+   "text": "No travel from noon 12/24 until sunrise 12/28 (mobile homes: until noon 12/28)."
+  },
+  {
+   "state": "MI",
+   "name": "New Year 2027",
+   "from": "2026-12-31",
+   "to": "2027-01-04",
+   "text": "No travel from noon 12/31 until sunrise 1/4 (mobile homes: until noon 1/4)."
+  },
+  {
+   "state": "MN",
+   "name": "Christmas 2026",
+   "from": "2026-12-24",
+   "to": "2026-12-26",
+   "text": "Over 12 ft 6 in wide or 110 ft long: no travel from 2 PM 12/24 until 2 AM 12/26.",
+   "over": {
+    "w": 150,
+    "l": 1320
+   }
+  },
+  {
+   "state": "MN",
+   "name": "New Year 2027",
+   "from": "2026-12-31",
+   "to": "2027-01-02",
+   "text": "Over 12 ft 6 in wide or 110 ft long: no travel from 2 PM 12/31 until 2 AM 1/2.",
+   "over": {
+    "w": 150,
+    "l": 1320
+   }
+  },
+  {
+   "state": "MO",
+   "name": "Christmas 2026",
+   "from": "2026-12-24",
+   "to": "2026-12-26",
+   "text": "No travel from noon 12/24 until 30 min before sunrise 12/26."
+  },
+  {
+   "state": "MO",
+   "name": "New Year 2027",
+   "from": "2026-12-31",
+   "to": "2027-01-02",
+   "text": "No travel from noon 12/31 until 30 min before sunrise 1/2."
+  },
+  {
+   "state": "MT",
+   "name": "Christmas 2026",
+   "from": "2026-12-25",
+   "to": "2026-12-25",
+   "text": "Interstates: travel allowed up to 18 ft wide. Other roads: up to 150 ft long, 15 ft 6 in high and 12 ft 6 in wide (over 10 ft wide in daylight only)."
+  },
+  {
+   "state": "MT",
+   "name": "New Year 2027",
+   "from": "2027-01-01",
+   "to": "2027-01-01",
+   "text": "Interstates: travel allowed up to 18 ft wide. Other roads: up to 150 ft long, 15 ft 6 in high and 12 ft 6 in wide (over 10 ft wide in daylight only)."
+  },
+  {
+   "state": "NC",
+   "name": "Christmas 2026",
+   "from": "2026-12-24",
+   "to": "2026-12-26",
+   "text": "Over width, height or length, or over 112,000 lb: no travel from noon 12/24 until noon 12/26."
+  },
+  {
+   "state": "NC",
+   "name": "New Year 2027",
+   "from": "2027-01-01",
+   "to": "2027-01-01",
+   "text": "Travel on 1/1 is allowed by a permit issued before."
+  },
+  {
+   "state": "ND",
+   "name": "Christmas 2026",
+   "from": "2026-12-24",
+   "to": "2026-12-26",
+   "text": "Over 16 ft wide: no travel from noon 12/24 until sunrise 12/26.",
+   "over": {
+    "w": 192
+   }
+  },
+  {
+   "state": "ND",
+   "name": "New Year 2027",
+   "from": "2026-12-31",
+   "to": "2027-01-02",
+   "text": "Over 16 ft wide: no travel from noon 12/31 until sunrise 1/2.",
+   "over": {
+    "w": 192
+   }
+  },
+  {
+   "state": "NM",
+   "name": "Christmas 2026",
+   "from": "2026-12-24",
+   "to": "2026-12-25",
+   "text": "No travel on 12/25 (may close early on Christmas Eve)."
+  },
+  {
+   "state": "NM",
+   "name": "New Year 2027",
+   "from": "2027-01-01",
+   "to": "2027-01-01",
+   "text": "No travel on 1/1."
+  },
+  {
+   "state": "NV",
+   "name": "Christmas 2026",
+   "from": "2026-12-24",
+   "to": "2026-12-28",
+   "text": "No travel from noon 12/24 until sunrise 12/25, and from 30 min after sunset 12/25 until sunrise 12/28."
+  },
+  {
+   "state": "NV",
+   "name": "New Year 2027",
+   "from": "2026-12-31",
+   "to": "2027-01-04",
+   "text": "No travel from noon 12/31 until sunrise 1/1, and from 30 min after sunset 1/1 until sunrise 1/4."
+  },
+  {
+   "state": "NY",
+   "name": "Christmas 2026",
+   "from": "2026-12-24",
+   "to": "2026-12-26",
+   "text": "No travel from noon 12/24 until 30 min before sunrise 12/26 (if eligible for Sunday travel)."
+  },
+  {
+   "state": "NY",
+   "name": "New Year 2027",
+   "from": "2027-01-01",
+   "to": "2027-01-01",
+   "text": "No travel on 1/1."
+  },
+  {
+   "state": "NY",
+   "name": "Christmas 2026",
+   "from": "2026-12-24",
+   "to": "2026-12-28",
+   "text": "NY Thruway: No travel from noon 12/24 until 30 min before sunrise 12/28."
+  },
+  {
+   "state": "NY",
+   "name": "New Year 2027",
+   "from": "2027-01-01",
+   "to": "2027-01-01",
+   "text": "NY Thruway: No travel on 1/1."
+  },
+  {
+   "state": "OH",
+   "name": "Christmas 2026",
+   "from": "2026-12-24",
+   "to": "2026-12-28",
+   "text": "No travel from noon 12/24 until sunrise 12/28."
+  },
+  {
+   "state": "OH",
+   "name": "New Year 2027",
+   "from": "2026-12-31",
+   "to": "2027-01-04",
+   "text": "No travel from noon 12/31 until sunrise 1/4."
+  },
+  {
+   "state": "OH",
+   "name": "Christmas and New Year",
+   "from": "2026-12-23",
+   "to": "2027-01-02",
+   "text": "Ohio Turnpike: Over 13 ft 6 in high or 90 ft long: no travel from sunrise 12/23 until sunrise 1/2.",
+   "over": {
+    "h": 162,
+    "l": 1080
+   }
+  },
+  {
+   "state": "OR",
+   "name": "Christmas 2026",
+   "from": "2026-12-24",
+   "to": "2026-12-28",
+   "text": "No travel from noon 12/24 until 30 min before sunrise 12/28. More: oregon.gov/odot/mct."
+  },
+  {
+   "state": "OR",
+   "name": "New Year 2027",
+   "from": "2026-12-31",
+   "to": "2027-01-04",
+   "text": "Over 8 ft 6 in wide: no travel from noon 12/31 until 30 min before sunrise 1/4. More: oregon.gov/odot/mct.",
+   "over": {
+    "w": 102
+   }
+  },
+  {
+   "state": "PA",
+   "name": "Christmas 2026",
+   "from": "2026-12-24",
+   "to": "2026-12-28",
+   "text": "No travel from noon 12/24 until sunrise 12/28."
+  },
+  {
+   "state": "PA",
+   "name": "New Year 2027",
+   "from": "2026-12-31",
+   "to": "2027-01-04",
+   "text": "No travel from noon 12/31 until sunrise 1/4."
+  },
+  {
+   "state": "PA",
+   "name": "Christmas and New Year",
+   "from": "2026-12-18",
+   "to": "2027-01-01",
+   "text": "PA Turnpike: No travel from 5 AM 12/18 until 11 PM 1/1."
+  },
+  {
+   "state": "RI",
+   "name": "Christmas 2026",
+   "from": "2026-12-24",
+   "to": "2026-12-26",
+   "text": "No travel from 3 PM 12/24 until 12:01 AM 12/26."
+  },
+  {
+   "state": "RI",
+   "name": "New Year 2027",
+   "from": "2026-12-31",
+   "to": "2027-01-02",
+   "text": "No travel from 3 PM 12/31 until 12:01 AM 1/2."
+  },
+  {
+   "state": "TN",
+   "name": "Christmas 2026",
+   "from": "2026-12-24",
+   "to": "2026-12-25",
+   "text": "Loads needing a pilot car: no travel 12/24 through 12/25. No pilot car: no restrictions. Site-built houses and house boats: no travel on 12/25."
+  },
+  {
+   "state": "TN",
+   "name": "New Year 2027",
+   "from": "2026-12-31",
+   "to": "2027-01-01",
+   "text": "Loads needing a pilot car: no travel 12/31 through 1/1. No pilot car: no restrictions. Site-built houses and house boats: no travel on 1/1."
+  },
+  {
+   "state": "TX",
+   "name": "Christmas 2026",
+   "from": "2026-12-25",
+   "to": "2026-12-25",
+   "text": "Manufactured housing: no travel on 12/25. Other loads: no holiday restrictions."
+  },
+  {
+   "state": "TX",
+   "name": "New Year 2027",
+   "from": "2027-01-01",
+   "to": "2027-01-01",
+   "text": "Manufactured housing: no travel on 1/1. Other loads: no holiday restrictions."
+  },
+  {
+   "state": "UT",
+   "name": "Christmas 2026",
+   "from": "2026-12-24",
+   "to": "2026-12-26",
+   "text": "Over 10 ft wide, 105 ft long or 14 ft 6 in high: no travel from 2 PM 12/24 until sunrise 12/26.",
+   "over": {
+    "w": 120,
+    "l": 1260,
+    "h": 174
+   }
+  },
+  {
+   "state": "UT",
+   "name": "New Year 2027",
+   "from": "2026-12-31",
+   "to": "2027-01-02",
+   "text": "Over 10 ft wide, 105 ft long or 14 ft 6 in high: no travel from 2 PM 12/31 until sunrise 1/2.",
+   "over": {
+    "w": 120,
+    "l": 1260,
+    "h": 174
+   }
+  },
+  {
+   "state": "VA",
+   "name": "Christmas 2026",
+   "from": "2026-12-24",
+   "to": "2026-12-28",
+   "text": "No travel from noon 12/24 until sunrise 12/28."
+  },
+  {
+   "state": "VA",
+   "name": "New Year 2027",
+   "from": "2026-12-31",
+   "to": "2027-01-04",
+   "text": "No travel from noon 12/31 until sunrise 1/4."
+  },
+  {
+   "state": "VT",
+   "name": "Christmas 2026",
+   "from": "2026-12-25",
+   "to": "2026-12-25",
+   "text": "No travel on 12/25."
+  },
+  {
+   "state": "VT",
+   "name": "New Year 2027",
+   "from": "2027-01-01",
+   "to": "2027-01-01",
+   "text": "No travel on 1/1."
+  },
+  {
+   "state": "WI",
+   "name": "Christmas 2026",
+   "from": "2026-12-23",
+   "to": "2026-12-26",
+   "text": "Over 12 ft wide, 13 ft 6 in high or 150 ft long: no travel from noon 12/23 until sunrise 12/26 statewide. Smaller loads: no travel 4–8 PM on 12/23, 12/24 and 12/25 in Columbia, Dane, Milwaukee, Rock and Waukesha counties."
+  },
+  {
+   "state": "WI",
+   "name": "New Year 2027",
+   "from": "2026-12-30",
+   "to": "2027-01-02",
+   "text": "Over 12 ft wide, 13 ft 6 in high or 150 ft long: no travel from noon 12/30 until sunrise 1/2 statewide. Smaller loads: no travel 4–8 PM on 12/30, 12/31 and 1/1 in Columbia, Dane, Milwaukee, Rock and Waukesha counties."
+  },
+  {
+   "state": "WY",
+   "name": "Christmas 2026",
+   "from": "2026-12-24",
+   "to": "2026-12-28",
+   "text": "Loads needing a pilot car: no travel from 30 min after sunset 12/24 until 30 min before sunrise 12/28. No pilot car: no restrictions. Ports of entry closed 12/25."
+  },
+  {
+   "state": "WY",
+   "name": "New Year 2027",
+   "from": "2026-12-31",
+   "to": "2027-01-04",
+   "text": "Loads needing a pilot car: no travel from 30 min after sunset 12/31 until 30 min before sunrise 1/4. No pilot car: no restrictions. Ports of entry closed 1/1."
+  },
+  {
+   "state": "ME",
+   "name": "Christmas 2026",
+   "from": "2026-12-24",
+   "to": "2026-12-26",
+   "text": "Holiday restrictions not announced yet: check with the state."
+  },
+  {
+   "state": "ME",
+   "name": "New Year 2027",
+   "from": "2026-12-31",
+   "to": "2027-01-02",
+   "text": "Holiday restrictions not announced yet: check with the state."
+  },
+  {
+   "state": "WV",
+   "name": "Christmas 2026",
+   "from": "2026-12-24",
+   "to": "2026-12-26",
+   "text": "Holiday restrictions not announced yet: check with the state."
+  },
+  {
+   "state": "WV",
+   "name": "New Year 2027",
+   "from": "2026-12-31",
+   "to": "2027-01-02",
+   "text": "Holiday restrictions not announced yet: check with the state."
+  }
+ ]
+}

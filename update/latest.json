@@ -1,5 +1,5 @@
 {
-  "version": "1.0.5",
-  "notes": "PermitNavi map: the route points from the planner are shown again, numbered (green start, red finish). Points where you must watch the signs show a yellow triangle with !",
-  "apk": "update/OpenDeckGTG-1.0.5.apk"
+  "version": "1.0.6",
+  "notes": "Permit tab: new State requirements card. Illinois permits show the general provisions of form OPER 993 that fit your load size (travel hours, escorts, signs, speed, Cook County, Tollway). Any state's permit shows the Christmas and New Year 2026-27 holiday travel restrictions when its dates fall on them. Read aloud includes them.",
+  "apk": "update/OpenDeckGTG-1.0.6.apk"
 }

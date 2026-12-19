@@ -36,3 +36,11 @@ PermitNavi draws OpenStreetMap roads by state (highways, secondary and county ro
 The files are on the `maps` branch (`maps/index.json`, `maps/XX.bin.gz`, ~67 MB for 50 states + DC),
 read by `OfflineMaps.kt` from raw.githubusercontent.com. The permit's state downloads by itself;
 Permit → Offline road maps chooses more. To refresh the data, rebuild the files with `maps/pack.py` on that branch.
+
+## State requirements
+
+`app/src/main/assets/state_rules.json` holds what a permit does not print but still applies:
+general provisions by state (now Illinois form OPER 993, picked by width, height, length and weight)
+and holiday travel restrictions by state and date (Christmas and New Year 2026-27, from the WCS Permits list).
+`StateRules.kt` picks the ones for the loaded permit; the Permit tab shows them in the State requirements card.
+The OSL Map planner serves the same file and shows the same card. Tests: `./gradlew testDebugUnitTest`.
